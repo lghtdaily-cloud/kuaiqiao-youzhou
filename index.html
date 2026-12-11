@@ -1,0 +1,922 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#F7F4EC">
+<meta name="description" content="跨桥·酉州寻遗：酉州古城非遗实景解密的线上辅助工具。">
+<title>跨桥·酉州寻遗</title>
+<style>
+@font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Regular.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Light.woff") format("woff");font-weight:300;font-display:swap}
+:root{
+  --paper:#F7F4EC; --card:#FFFFFF; --ink:#0A0A0A; --ink2:#8B8B8B;
+  --red:#E0492A; --blue:#3B5BD9; --yellow:#F5C518; --neon:#D8FF00;
+  --line:rgba(10,10,10,.13); --line2:rgba(10,10,10,.06);
+  --cell:14px; --gutter:16px; --step:steps(6); --step4:steps(4);
+  --mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  --sans:"Sneak","PingFang SC","Microsoft YaHei",-apple-system,sans-serif;
+  --tabh:64px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%}
+body{
+  background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:15px;line-height:1.6;
+  overflow:hidden;overscroll-behavior:none;
+  background-image:radial-gradient(rgba(10,10,10,.05) .5px,transparent .5px);background-size:9px 9px;
+}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+img{display:block;max-width:100%}
+::selection{background:var(--yellow);color:var(--ink)}
+
+.notch{clip-path:polygon(10px 0,calc(100% - 10px) 0,calc(100% - 10px) 5px,calc(100% - 5px) 5px,calc(100% - 5px) 10px,100% 10px,100% calc(100% - 10px),calc(100% - 5px) calc(100% - 10px),calc(100% - 5px) calc(100% - 5px),calc(100% - 10px) calc(100% - 5px),calc(100% - 10px) 100%,10px 100%,10px calc(100% - 5px),5px calc(100% - 5px),5px calc(100% - 10px),0 calc(100% - 10px),0 10px,5px 10px,5px 5px,10px 5px)}
+
+/* 布局 */
+#app{height:100%;display:flex;flex-direction:column;max-width:520px;margin:0 auto;position:relative;background:var(--paper)}
+.topbar{
+  flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 12px) var(--gutter) 12px;
+  border-bottom:1px solid var(--line);background:rgba(247,244,236,.94);backdrop-filter:blur(8px);z-index:20;
+}
+.topbar .brand{display:flex;align-items:baseline;gap:8px;min-width:0}
+.topbar .brand b{font:500 17px/1 var(--sans);letter-spacing:.02em;white-space:nowrap}
+.topbar .brand span{font:400 8px/1 var(--mono);letter-spacing:.2em;color:var(--ink2);text-transform:uppercase}
+.topbar .mini{font:500 9.5px/1 var(--mono);letter-spacing:.1em;padding:6px 9px;box-shadow:inset 0 0 0 1px var(--ink);white-space:nowrap}
+.topbar .mini:active{background:var(--ink);color:var(--paper)}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:calc(var(--tabh) + env(safe-area-inset-bottom))}
+.page{display:none;padding:18px var(--gutter) 8px}
+.page.on{display:block}
+
+/* Tab */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);
+  max-width:520px;margin:0 auto;background:rgba(255,255,255,.96);backdrop-filter:blur(10px);
+  border-top:1px solid var(--ink);padding-bottom:env(safe-area-inset-bottom);
+}
+.tabbar button{
+  height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+  font:500 10px/1 var(--mono);letter-spacing:.06em;color:var(--ink2);position:relative;
+}
+.tabbar button svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.6}
+.tabbar button.on{color:var(--ink)}
+.tabbar button.on::before{content:"";position:absolute;top:0;left:50%;transform:translateX(-50%);width:22px;height:3px;background:var(--red)}
+.tabbar .dot{position:absolute;top:11px;right:calc(50% - 17px);width:6px;height:6px;background:var(--red);border-radius:50%}
+
+/* 通用块 */
+.sect{margin-bottom:20px}
+.sect-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
+.sect-h h2{margin:0;font:500 17px/1.2 var(--sans);letter-spacing:-.01em}
+.sect-h .kick{font:400 8.5px/1 var(--mono);letter-spacing:.18em;color:var(--ink2);text-transform:uppercase}
+.card{background:var(--card);box-shadow:0 0 0 1px var(--ink);padding:14px}
+.card + .card{margin-top:10px}
+.muted{color:var(--ink2)}
+.small{font-size:12px;line-height:1.7;color:var(--ink2)}
+.mono{font-family:var(--mono);letter-spacing:.06em}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  background:var(--ink);color:#fff;font:500 13px/1 var(--mono);letter-spacing:.1em;padding:15px 18px;
+  transition:background .2s var(--step);
+}
+.btn:active{background:var(--blue)}
+.btn.red{background:var(--red)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);clip-path:none}
+.btn.ghost:active{background:var(--ink);color:var(--paper)}
+.btn:disabled{background:var(--line);color:var(--ink2);pointer-events:none}
+.row{display:flex;gap:10px}
+.row .btn{flex:1}
+
+/* 激活页 */
+#gate{position:fixed;inset:0;z-index:50;background:var(--paper);display:flex;flex-direction:column;justify-content:center;padding:28px var(--gutter);overflow-y:auto}
+#gate.off{display:none}
+#gate h1{margin:0;font:500 clamp(34px,10vw,46px)/.96 var(--sans);letter-spacing:-.035em}
+#gate h1 em{font-style:normal;color:var(--red)}
+#gate .sub{margin:10px 0 24px;font:400 9px/1.7 var(--mono);letter-spacing:.16em;color:var(--ink2);text-transform:uppercase}
+#gate .field{margin-bottom:12px}
+#gate label{display:block;font:500 9px/1 var(--mono);letter-spacing:.14em;color:var(--ink2);margin-bottom:7px}
+#gate input{
+  width:100%;padding:14px 12px;border:0;box-shadow:inset 0 0 0 1px var(--ink);
+  background:var(--card);font:400 17px/1 var(--mono);letter-spacing:.14em;color:var(--ink);outline:0;
+}
+#gate input:focus{box-shadow:inset 0 0 0 2px var(--red)}
+#gate .err{margin:0 0 10px;min-height:14px;font-size:11.5px;color:var(--red)}
+#gate .hint{margin-top:16px;font:400 9px/1.7 var(--mono);letter-spacing:.02em;color:var(--ink2)}
+#gate .ghostbtn{margin-top:8px;font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--ink2);text-decoration:underline;text-underline-offset:4px}
+
+/* 进度 */
+.hero-prog{position:relative;background:var(--ink);color:var(--paper);padding:18px;overflow:hidden}
+.hero-prog::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;
+  background:repeating-linear-gradient(90deg,transparent 0 13px,rgba(255,255,255,.5) 13px 14px);
+  mask-image:linear-gradient(180deg,#000,transparent 70%);
+}
+.hero-prog .top{position:relative;z-index:2;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.hero-prog h3{margin:0;font:500 22px/1.15 var(--sans);letter-spacing:-.02em}
+.hero-prog .ticket{font:400 9px/1 var(--mono);letter-spacing:.14em;color:rgba(255,255,255,.6)}
+.hero-prog .nums{position:relative;z-index:2;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+.hero-prog .nums div{border-left:1px solid rgba(255,255,255,.22);padding-left:10px}
+.hero-prog .nums div:first-child{border:0;padding-left:0}
+.hero-prog .nums b{display:block;font:500 24px/1 var(--sans);letter-spacing:-.02em}
+.hero-prog .nums span{display:block;margin-top:5px;font:400 8.5px/1 var(--mono);letter-spacing:.1em;color:rgba(255,255,255,.55)}
+.hero-prog .cta{position:relative;z-index:2;margin-top:16px}
+
+/* 关卡列表 */
+.lv{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line2);width:100%;text-align:left}
+.lv:last-child{border:0}
+.lv .no{
+  flex:none;width:34px;height:34px;display:grid;place-items:center;background:var(--paper);
+  box-shadow:inset 0 0 0 1px var(--ink);font:500 13px/1 var(--mono);
+}
+.lv.done .no{background:var(--red);color:#fff;box-shadow:inset 0 0 0 1px var(--red)}
+.lv.lock .no{color:var(--ink2);box-shadow:inset 0 0 0 1px var(--line)}
+.lv .bd{flex:1;min-width:0}
+.lv .bd b{display:block;font:500 15px/1.35 var(--sans)}
+.lv .bd small{display:block;margin-top:3px;font:400 10px/1.5 var(--mono);letter-spacing:.04em;color:var(--ink2)}
+.lv .st{flex:none;font:500 9px/1 var(--mono);letter-spacing:.08em;color:var(--ink2);padding-top:4px}
+.lv.done .st{color:var(--red)}
+.lv.lock{opacity:.55}
+
+/* 地图 */
+.mapbox{position:relative;background:var(--card);box-shadow:0 0 0 1px var(--ink);padding:14px 10px 10px;overflow:hidden}
+.mapbox svg{display:block;width:100%;height:auto}
+.route-l{stroke:var(--blue);stroke-width:2;stroke-dasharray:5 5;fill:none;opacity:.5}
+.route-l.on{opacity:1;stroke-dasharray:none;animation:dash 1.2s linear}
+@keyframes dash{from{stroke-dashoffset:40}to{stroke-dashoffset:0}}
+.node{cursor:pointer}
+.node rect{fill:#fff;stroke:var(--ink);stroke-width:1.3}
+.node.done rect{fill:var(--red);stroke:var(--red)}
+.node.lock rect{fill:#F1EEE6;stroke:rgba(10,10,10,.2)}
+.node text{font:500 11px var(--mono);fill:var(--ink);pointer-events:none}
+.node.done text{fill:#fff}
+.node.lock text{fill:var(--ink2)}
+.node .nm{font:500 11px var(--sans);fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px}
+.node .sub{font:400 8px var(--mono);fill:var(--ink2);letter-spacing:.06em}
+.node.lock .nm{fill:var(--ink2)}
+.checkin{margin-top:12px}
+
+/* 背包 */
+.grid2{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.slot{position:relative;aspect-ratio:1/1;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);display:grid;place-items:center}
+.slot.has{box-shadow:inset 0 0 0 1px var(--ink);background:#fff}
+.slot b{font:500 16px/1 var(--mono);color:var(--line)}
+.slot.has b{color:var(--ink)}
+.slot small{position:absolute;left:0;right:0;bottom:4px;text-align:center;font:400 8px/1 var(--mono);color:var(--ink2);letter-spacing:.04em}
+.slot.has small{color:var(--red)}
+
+/* 保险箱 */
+#safe{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.62);display:none;align-items:center;justify-content:center;padding:18px}
+#safe.on{display:flex}
+.safe{width:100%;max-width:340px;background:var(--paper);box-shadow:0 0 0 1px var(--ink),8px 8px 0 rgba(10,10,10,.22);padding:20px;position:relative}
+.safe h3{margin:0 0 4px;font:500 19px/1.2 var(--sans);letter-spacing:-.02em}
+.safe .sub{margin:0 0 16px;font:400 10px/1.6 var(--mono);letter-spacing:.04em;color:var(--ink2)}
+.wheel{
+  position:relative;height:120px;margin:4px 0 14px;display:flex;align-items:center;justify-content:center;gap:10px;
+}
+.dial{
+  width:74px;height:74px;border-radius:50%;background:var(--ink);color:var(--paper);
+  display:grid;place-items:center;font:500 24px/1 var(--mono);box-shadow:inset 0 0 0 3px rgba(255,255,255,.12);
+  transition:transform .35s var(--step4);
+}
+.dial.spin{animation:dialSpin .8s var(--step)}
+@keyframes dialSpin{to{transform:rotate(360deg)}}
+.safe .inrow{display:flex;gap:8px;margin-bottom:10px}
+.safe .inrow label{flex:1;min-width:0}
+.safe .inrow span{display:block;font:500 8.5px/1 var(--mono);letter-spacing:.12em;color:var(--ink2);margin-bottom:5px}
+.safe input{
+  width:100%;padding:11px 10px;border:0;box-shadow:inset 0 0 0 1px var(--ink);
+  background:#fff;font:500 16px/1 var(--mono);letter-spacing:.3em;text-align:center;outline:0;
+}
+.safe input:focus{box-shadow:inset 0 0 0 2px var(--red)}
+.safe .msg{min-height:16px;font-size:11px;color:var(--red);margin:0 0 8px}
+.safe .close{position:absolute;right:12px;top:12px;width:28px;height:28px;display:grid;place-items:center;font:400 13px/1 var(--mono);box-shadow:inset 0 0 0 1px var(--ink)}
+.safe .result{text-align:center;padding:6px 0 2px}
+.safe .result .big{font:500 44px/1 var(--sans);color:var(--red);letter-spacing:.04em}
+.safe .result p{margin:8px 0 14px;font-size:12px;color:var(--ink2)}
+
+/* 兑换 */
+#exchange{position:fixed;inset:0;z-index:60;background:rgba(10,10,10,.62);display:none;align-items:flex-end;justify-content:center}
+#exchange.on{display:flex}
+.ex{width:100%;max-width:520px;background:var(--paper);padding:22px var(--gutter) calc(22px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--ink)}
+.ex h3{margin:0 0 6px;font:500 21px/1.2 var(--sans);letter-spacing:-.02em}
+.ex p{margin:0 0 14px;font-size:12px;color:var(--ink2);line-height:1.7}
+.codes{display:flex;gap:6px;margin-bottom:14px}
+.codes input{
+  flex:1;min-width:0;height:48px;text-align:center;border:0;box-shadow:inset 0 0 0 1px var(--ink);
+  background:#fff;font:500 20px/1 var(--mono);outline:0;
+}
+.codes input:focus{box-shadow:inset 0 0 0 2px var(--red)}
+
+/* 完成页 */
+.done-wrap{text-align:center;padding:8px 0 4px}
+.done-wrap .stampbig{
+  width:104px;height:104px;margin:6px auto 14px;background:var(--red);color:#fff;display:grid;place-content:center;gap:2px;
+  font:500 24px/1 var(--sans);letter-spacing:.08em;transform:rotate(-7deg);
+  box-shadow:0 0 0 3px var(--paper),0 0 0 4px var(--red);animation:stampIn .6s var(--step) both;
+}
+@keyframes stampIn{from{opacity:0;transform:rotate(-14deg) scale(1.6)}to{opacity:1;transform:rotate(-7deg) scale(1)}}
+.done-wrap h3{margin:0 0 8px;font:500 22px/1.3 var(--sans)}
+.done-wrap p{margin:0;font-size:12px;color:var(--ink2);line-height:1.8}
+
+/* 工作人员端 */
+#staff{position:fixed;inset:0;z-index:70;background:var(--paper);display:none;flex-direction:column}
+#staff.on{display:flex}
+.staff-top{flex:none;display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 12px) var(--gutter) 12px;border-bottom:1px solid var(--ink)}
+.staff-top b{font:500 15px/1 var(--sans)}
+.staff-body{flex:1;overflow-y:auto;padding:16px var(--gutter)}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line2);font-size:12px}
+.kv b{font:500 13px/1 var(--mono)}
+.kv span{color:var(--ink2)}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:calc(var(--tabh) + 22px);transform:translate(-50%,14px);z-index:80;
+  background:var(--ink);color:#fff;padding:10px 16px;font:500 10.5px/1 var(--mono);letter-spacing:.06em;
+  opacity:0;pointer-events:none;transition:transform .3s var(--step),opacity .2s;
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- 激活 -->
+<div id="gate">
+  <h1>跨桥<br><em>酉州寻遗</em></h1>
+  <p class="sub">YOUZHOU QUEST · 线上辅助工具</p>
+  <div class="field">
+    <label>票证购买编码</label>
+    <input id="gateTicket" maxlength="14" placeholder="YZ-0000-0000" autocomplete="off">
+  </div>
+  <div class="field">
+    <label>你的称呼（终点签名用）</label>
+    <input id="gateName" maxlength="10" placeholder="怎么称呼你">
+  </div>
+  <p class="err" id="gateErr"></p>
+  <button class="btn notch" id="gateGo">激活并开始</button>
+  <button class="ghostbtn" id="gateGuest">先看看玩法（游客模式）</button>
+  <p class="hint">编码在材料包内页。激活后进度存在这台手机上，换手机需重新输入编码。</p>
+</div>
+
+<div id="app">
+  <header class="topbar">
+    <div class="brand"><b>酉州寻遗</b><span>YOUZHOU QUEST</span></div>
+    <button class="mini" id="btnMe">我的</button>
+  </header>
+
+  <main id="main">
+    <!-- 首页 -->
+    <section class="page on" id="p-home">
+      <div class="hero-prog">
+        <div class="top">
+          <div><h3 id="homeTitle">准备出发</h3><div class="ticket mono" id="homeTicket">未激活</div></div>
+          <span class="mono" style="font-size:9px;letter-spacing:.12em;color:rgba(255,255,255,.55)" id="homeStage">STAGE 0/5</span>
+        </div>
+        <div class="nums">
+          <div><b id="nDone">0</b><span>已通关 / 5</span></div>
+          <div><b id="nFrag">0</b><span>纹样碎片 / 8</span></div>
+          <div><b id="nStamp">0</b><span>美食章 / 3</span></div>
+        </div>
+        <div class="cta"><button class="btn red notch" id="btnContinue">继续游戏 →</button></div>
+      </div>
+
+      <div class="sect" style="margin-top:18px">
+        <div class="sect-h"><h2>怎么玩</h2><span class="kick">HOW IT WORKS</span></div>
+        <div class="card">
+          <p class="small" style="margin:0 0 10px">南门领包 → 观光车到北门 → 点位 1—5 各解一题 → 五位密码开宝盒 → 点位 7、8 集章。</p>
+          <div class="row">
+            <button class="btn ghost notch" id="btnMap2">看地图</button>
+            <button class="btn ghost notch" id="btnSafe2">保险箱</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sect">
+        <div class="sect-h"><h2>卡住了</h2><span class="kick">HELP</span></div>
+        <div class="card">
+          <p class="small" style="margin:0 0 8px">每关有 1 次免费提示，点开任务页的「提示」按钮。</p>
+          <p class="small" style="margin:0">现场问题找点位工作人员；电话求助：<span class="mono" id="helpPhone">0731-0000 0000</span></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 导航 -->
+    <section class="page" id="p-map">
+      <div class="sect-h"><h2>古城点位</h2><span class="kick">8 STOPS</span></div>
+      <div class="mapbox"><div id="mapSvg"></div></div>
+      <button class="btn notch checkin" id="btnArrive">我到了这一站</button>
+      <p class="small" style="margin:10px 0 0">点方块看这一站的看点与任务；没解锁的要先点亮上一站。</p>
+    </section>
+
+    <!-- 任务 -->
+    <section class="page" id="p-task">
+      <div class="sect-h"><h2>我的任务</h2><span class="kick">5 LEVELS</span></div>
+      <div class="card" id="lvList"></div>
+      <div class="sect" style="margin-top:16px">
+        <div class="sect-h"><h2>集章</h2><span class="kick">2 STAMPS</span></div>
+        <div class="card" id="stampList"></div>
+      </div>
+    </section>
+
+    <!-- 背包 -->
+    <section class="page" id="p-bag">
+      <div class="sect-h"><h2>纹样碎片</h2><span class="kick">8 PIECES</span></div>
+      <div class="grid2" id="fragGrid"></div>
+      <div class="sect" style="margin-top:18px">
+        <div class="sect-h"><h2>密码进度</h2><span class="kick">CODE</span></div>
+        <div class="card">
+          <div class="codes" id="codeSlots" style="margin:0 0 10px"></div>
+          <p class="small" style="margin:0" id="codeHint">五位密码按点位 1—5 顺序排列。</p>
+        </div>
+      </div>
+      <div class="sect">
+        <div class="sect-h"><h2>兑换</h2><span class="kick">REWARD</span></div>
+        <div class="card">
+          <p class="small" style="margin:0 0 10px">密码集齐、集章完成后，去桃源广场兑奖。</p>
+          <button class="btn notch" id="btnExchange">去兑换</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 我的 -->
+    <section class="page" id="p-me">
+      <div class="sect-h"><h2>我的</h2><span class="kick">ACCOUNT</span></div>
+      <div class="card">
+        <div class="kv"><span>称呼</span><b id="meName">—</b></div>
+        <div class="kv"><span>票证编码</span><b id="meTicket">—</b></div>
+        <div class="kv"><span>玩家编号</span><b id="mePid">—</b></div>
+        <div class="kv" style="border:0"><span>激活时间</span><b id="meAt">—</b></div>
+      </div>
+      <div class="sect" style="margin-top:16px">
+        <div class="sect-h"><h2>记录</h2><span class="kick">PROGRESS</span></div>
+        <div class="card">
+          <div class="kv"><span>通关</span><b id="meDone">0 / 5</b></div>
+          <div class="kv"><span>碎片</span><b id="meFrag">0 / 8</b></div>
+          <div class="kv"><span>美食章</span><b id="meStamp">0 / 3</b></div>
+          <div class="kv" style="border:0"><span>宝盒</span><b id="meSafe">未开启</b></div>
+        </div>
+      </div>
+      <div class="sect">
+        <div class="row">
+          <button class="btn ghost notch" id="btnReset">重置进度</button>
+          <button class="btn ghost notch" id="btnStaff">工作人员端</button>
+        </div>
+      </div>
+      <p class="small" style="text-align:center;margin:14px 0 0">跨桥·酉州寻遗 · 2026 · 重庆酉阳</p>
+    </section>
+  </main>
+
+  <nav class="tabbar">
+    <button class="on" data-tab="home"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 01-1 1h-5v-6H10v6H5a1 1 0 01-1-1z"/></svg>首页</button>
+    <button data-tab="map"><svg viewBox="0 0 24 24"><path d="M9 4l6 2 6-2v16l-6 2-6-2-6 2V6z"/><path d="M9 4v16M15 6v16"/></svg>导航</button>
+    <button data-tab="task"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>任务</button>
+    <button data-tab="bag"><svg viewBox="0 0 24 24"><path d="M6 8h12l-1 12H7z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg>背包</button>
+  </nav>
+</div>
+
+<!-- 保险箱 -->
+<div id="safe">
+  <div class="safe">
+    <button class="close" id="safeClose">✕</button>
+    <h3>保险箱</h3>
+    <p class="sub">输入道具卡 b 与 c 的答案</p>
+    <div class="wheel"><div class="dial" id="dial">—</div></div>
+    <div class="inrow">
+      <label><span>道具卡 b</span><input id="safeB" inputmode="numeric" maxlength="2" placeholder="?"></label>
+      <label><span>道具卡 c</span><input id="safeC" maxlength="1" placeholder="?" style="text-transform:uppercase"></label>
+    </div>
+    <p class="msg" id="safeMsg"></p>
+    <button class="btn notch" id="safeGo">转动密码盘</button>
+  </div>
+</div>
+
+<!-- 兑换 -->
+<div id="exchange">
+  <div class="ex">
+    <h3>桃源广场兑换</h3>
+    <p>输入五位密码。工作人员核对集章页后发放手环。</p>
+    <div class="codes" id="exInputs">
+      <input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1"><input inputmode="numeric" maxlength="1">
+    </div>
+    <p class="msg" id="exMsg" style="color:var(--red);min-height:16px;font-size:11px;margin:0 0 10px"></p>
+    <div class="row">
+      <button class="btn ghost notch" id="exClose">取消</button>
+      <button class="btn notch" id="exGo">核验</button>
+    </div>
+  </div>
+</div>
+
+<!-- 工作人员端 -->
+<div id="staff">
+  <div class="staff-top"><b>工作人员端</b><button class="mini" id="staffClose" style="box-shadow:inset 0 0 0 1px var(--ink);padding:6px 9px;font:500 9.5px/1 var(--mono)">退出</button></div>
+  <div class="staff-body" id="staffBody"></div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const pad=n=>String(n).padStart(2,"0");
+let toastT=null;
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(toastT);toastT=setTimeout(()=>el.classList.remove("on"),2200);}
+
+/* ============ 配置（待定项集中在这里，正式版替换） ============ */
+const CFG={
+  // 待定：第一位密码由道具卡 b+c 解开密题卡 1 得出
+  safeB:"8",          // 道具卡 b：凤凰纹上的数字
+  safeC:"K",          // 道具卡 c：模块解谜字母（待定）
+  code1:"7",          // 第一位密码（待定）
+  final:[7,4,3,2,5],  // 五位密码（第 2 位=4 已定，其余待定）
+  helpPhone:"0731-0000 0000",
+  ticketRe:/^YZ-[0-9A-Z]{4}-[0-9A-Z]{4}$/i
+};
+
+/* 8 个点位（导航与碎片） */
+const SPOTS=[
+ {id:1,name:"西兰卡普展销馆",sub:"看织锦",motif:"太阳纹",stage:1},
+ {id:2,name:"酉州非遗馆",sub:"凤凰谜面",motif:"凤凰纹",stage:2},
+ {id:3,name:"酉州书院",sub:"藏头诗",motif:"云纹",stage:3},
+ {id:4,name:"苗绣工作坊",sub:"找不同",motif:"蝴蝶纹",stage:4},
+ {id:5,name:"摆手堂",sub:"排舞步",motif:"回纹",stage:5},
+ {id:6,name:"工作坊（备用）",sub:"待定",motif:"花纹",stage:0},
+ {id:7,name:"土家八大碗",sub:"吃一轮",motif:"水纹",stage:6},
+ {id:8,name:"土家油茶汤",sub:"喝一碗",motif:"水纹",stage:7}
+];
+
+/* 五关 */
+const LEVELS=[
+ {id:1,spot:1,motif:"太阳纹",type:"现场问答",
+  look:"看传统被面与当代文创，问店员一个问题。",
+  intro:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰，也有包袋、挂画、首饰。",
+  task:"问店员：传统被面和现在的文创，纹样是怎么变的？",
+  q:"传统被面在今天最常变成什么？",opts:["手提包、钱包","装饰挂画","首饰、书签"],a:1,
+  hint:"想想展厅墙上挂着的、比被面小一圈的东西。",
+  reward:"道具卡 c（模块解谜）",codeIdx:null},
+ {id:2,spot:2,motif:"凤凰纹",type:"谜语 + 连线",
+  look:"道具卡 a 引出谜面，在展区找「凤凰」纹样布料。",
+  intro:"谜面「百鸟之王，非龙非麟」指向凤凰纹。布上的数字 8 就是道具卡 b；按织布第 8 道工序「捡花」连线。",
+  task:"找到凤凰纹布料，记下上面的数字，按第 8 道工序连线。",
+  q:"织布第 8 道工序是？",opts:["捡花","牵经","上机"],a:0,
+  hint:"馆内工序图从选料排到成品，数到第 8 个。",
+  reward:"第二位密码 4",codeIdx:1},
+ {id:3,spot:3,motif:"云纹",type:"藏头 + 查志",
+  look:"道具卡 d 是不同颜色的百合花，花瓣数各异。",
+  intro:"按密题卡 3 的藏头规则填空，再到书院门前《酉州志》里查土家英雄。",
+  task:"按「（）百合花瓣，（）取一内片，（）子的秘密」填三个字。",
+  q:"《酉州志》里的土家英雄是？",opts:["白再香","冉土司","秦良玉"],a:0,
+  hint:"藏头取每句第一个字，连起来是查书的方法。",
+  reward:"第三位密码（待定）",codeIdx:2},
+ {id:4,spot:4,motif:"蝴蝶纹",type:"找不同 + 拼图",
+  look:"道具卡 e/f 是新图，现场另有 g/h 旧图。",
+  intro:"苗绣 2006 年列入首批国家级非遗。新图与旧图各有一处不同，选出正确的那处拼成另一幅图。",
+  task:"把新图与旧图逐处对照，找出那一处不同。",
+  q:"找不同要先看哪里？",opts:["纹样的边缘与针脚","整幅的尺寸","画框的颜色"],a:0,
+  hint:"先比轮廓，再比针脚走向与配色。",
+  reward:"第四位密码（待定）",codeIdx:3},
+ {id:5,spot:5,motif:"回纹",type:"排序 + 指向",
+  look:"道具卡 I 是摆手舞动作分解图。",
+  intro:"土家族摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎。",
+  task:"把动作按密题卡 5 正确排序，看各动作右手指向的相交点。",
+  q:"摆手舞的动作原型主要来自？",opts:["劳动场景","战争阵法","宫廷乐舞"],a:0,
+  hint:"四个动作连起来就是一整年的农事。",
+  reward:"第五位密码（待定）",codeIdx:4}
+];
+
+/* 集章 */
+const STAMPS=[
+ {id:"s7",name:"土家八大碗",desc:"按单吃一轮，工作人员盖章"},
+ {id:"s8",name:"土家油茶汤",desc:"喝一碗，盖下最后一章"},
+ {id:"box",name:"宝盒印章",desc:"五位密码开盒时取出"}
+];
+
+/* ============ 状态 ============ */
+const KEY="kq-yzxy-v1";
+let S=null;
+function blank(){
+  return {ticket:"",name:"",pid:"",at:"",guest:false,
+    done:[],hints:[],frags:[],stamps:[],arrived:[],safeOpen:false,code1:"",
+    finished:false,finishAt:""};
+}
+function load(){
+  try{ const raw=localStorage.getItem(KEY); S=raw?JSON.parse(raw):null; }catch(e){ S=null; }
+  if(!S||typeof S!=="object") S=blank();
+  if(!Array.isArray(S.done)) S=blank();
+  return S;
+}
+function save(){ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} }
+
+const stageOf=()=>{
+  for(let i=1;i<=5;i++) if(!S.done.includes(i)) return i;
+  return 6;
+};
+const allDone=()=>S.done.length>=5;
+const fragCount=()=>S.frags.length;
+const stampCount=()=>S.stamps.length;
+
+/* ============ 视图切换 ============ */
+let tab="home";
+function go(t){
+  tab=t;
+  $$(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+t));
+  $$(".tabbar button").forEach(b=>b.classList.toggle("on",b.dataset.tab===t));
+  $("#main").scrollTop=0;
+  if(t==="home") renderHome();
+  if(t==="map") renderMapPage();
+  if(t==="task") renderTasks();
+  if(t==="bag") renderBag();
+  if(t==="me") renderMe();
+}
+$$(".tabbar button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+$("#btnMe").onclick=()=>go("me");
+
+/* ============ 激活 ============ */
+$("#gateGo").onclick=()=>{
+  const t=$("#gateTicket").value.trim().toUpperCase();
+  const n=$("#gateName").value.trim();
+  if(!CFG.ticketRe.test(t)){ $("#gateErr").textContent="编码格式不对，应为 YZ-0000-0000"; return; }
+  if(!n){ $("#gateErr").textContent="写个称呼，终点签名用"; return; }
+  S.ticket=t; S.name=n; S.guest=false;
+  S.pid=S.pid||("Q"+Math.random().toString(36).slice(2,7).toUpperCase());
+  S.at=S.at||new Date().toISOString();
+  save(); enter();
+};
+$("#gateGuest").onclick=()=>{
+  S.guest=true; S.name=S.name||"游客"; save(); enter();
+};
+function enter(){
+  $("#gate").classList.add("off");
+  go("home");
+}
+
+/* ============ 首页 ============ */
+function renderHome(){
+  const st=stageOf(), done=S.done.length;
+  $("#homeTitle").textContent=S.guest?"游客浏览":(done>=5?"宝盒待开":done===0?"准备出发":`第 ${st} 站`);
+  $("#homeTicket").textContent=S.guest?"游客模式 · 进度不保存":(S.ticket||"未激活");
+  $("#homeStage").textContent=`STAGE ${Math.min(st,5)}/5`;
+  $("#nDone").textContent=done;
+  $("#nFrag").textContent=fragCount();
+  $("#nStamp").textContent=stampCount()+ (S.safeOpen?1:0);
+  $("#btnContinue").textContent=done>=5?"查看任务":"继续游戏 →";
+  $("#helpPhone").textContent=CFG.helpPhone;
+}
+$("#btnContinue").onclick=()=>go(S.done.length>=5?"bag":"task");
+$("#btnMap2").onclick=()=>go("map");
+$("#btnSafe2").onclick=()=>openSafe();
+
+/* ============ 地图 ============ */
+let curSpot=1;
+function renderMapPage(){
+  const W=460,H=430,x0=150,y=34,gap=48;
+  let svg=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">`;
+  // 路线
+  svg+=`<path class="route-l ${S.done.length?'on':''}" d="M${x0} ${y}V${y+gap*7}"/>`;
+  SPOTS.forEach((s,i)=>{
+    const cy=y+gap*i;
+    const done = s.stage>=1&&s.stage<=5 ? S.done.includes(s.stage) : (s.id===7?S.stamps.includes("s7"):s.id===8?S.stamps.includes("s8"):false);
+    const unlocked = s.stage===0 ? false : (s.stage<=5 ? (s.stage===1||S.done.includes(s.stage-1)) : true);
+    const cls=done?"done":(unlocked?"":"lock");
+    svg+=`<g class="node ${cls}" data-spot="${s.id}">
+      <rect x="${x0-15}" y="${cy-15}" width="30" height="30"/>
+      <text x="${x0}" y="${cy+4}" text-anchor="middle">${pad(s.id)}</text>
+      <text class="nm" x="${x0+26}" y="${cy+1}">${s.name}</text>
+      <text class="sub" x="${x0+26}" y="${cy+14}">${s.sub}</text>
+    </g>`;
+  });
+  // 起终点
+  svg+=`<text class="sub" x="${x0-46}" y="${y-16}" style="font-size:8px">北门</text>`;
+  svg+=`<text class="sub" x="${x0-46}" y="${y+gap*7+22}" style="font-size:8px">南门</text>`;
+  svg+=`</svg>`;
+  $("#mapSvg").innerHTML=svg;
+  $$("#mapSvg .node").forEach(g=>g.onclick=()=>{
+    curSpot=Number(g.dataset.spot); openSpot(curSpot);
+  });
+}
+function openSpot(id){
+  const s=SPOTS.find(x=>x.id===id);
+  const lv=LEVELS.find(l=>l.spot===id);
+  if(!lv){ toast("这一站暂未开放"); return; }
+  const unlocked = lv.id===1||S.done.includes(lv.id-1);
+  if(!unlocked){ toast("先点亮上一站"); return; }
+  toast(`${s.name} · ${lv.type}`);
+  go("task");
+  setTimeout(()=>{ const el=$(`#lv-${lv.id}`); if(el) el.scrollIntoView({block:"center"}); },120);
+}
+$("#btnArrive").onclick=()=>{
+  const st=SPOTS.find(s=>s.id===curSpot);
+  if(curSpot===7||curSpot===8){
+    const key=curSpot===7?"s7":"s8";
+    if(S.stamps.includes(key)){ toast("这一章已经盖过了"); return; }
+    const act=curSpot===7?"在店里按单吃一轮":"喝一碗油茶汤";
+    if(!confirm(`到店确认：${act}？确认后盖上这一站的章。`)) return;
+    S.stamps.push(key); save();
+    toast(`${st.name} · 已盖章`);
+    stampAnim({id:curSpot}); renderMapPage(); renderTasks(); renderHome();
+    return;
+  }
+  if(!S.arrived.includes(curSpot)){ S.arrived.push(curSpot); save(); }
+  toast(`已在 ${st.name} 打卡`);
+  renderMapPage();
+};
+
+/* ============ 任务 ============ */
+function renderTasks(){
+  const st=stageOf();
+  $("#lvList").innerHTML=LEVELS.map(l=>{
+    const done=S.done.includes(l.id);
+    const unlocked=l.id===1||S.done.includes(l.id-1);
+    const cls=done?"done":(unlocked?"":"lock");
+    const status=done?"已完成":unlocked?(l.id===st?"进行中":"未开始"):"未解锁";
+    return `<button class="lv ${cls}" id="lv-${l.id}" data-lv="${l.id}">
+      <span class="no">${pad(l.id)}</span>
+      <span class="bd"><b>${l.name||SPOTS.find(s=>s.id===l.spot).name}</b>
+        <small>${l.type} · ${l.motif}</small></span>
+      <span class="st">${status}</span>
+    </button>`;
+  }).join("");
+  $$("#lvList .lv").forEach(b=>b.onclick=()=>{
+    const id=Number(b.dataset.lv); const l=LEVELS.find(x=>x.id===id);
+    const unlocked=id===1||S.done.includes(id-1);
+    if(!unlocked){ toast("先完成上一关"); return; }
+    openLevel(l);
+  });
+  $("#stampList").innerHTML=STAMPS.map(s=>{
+    const got=S.stamps.includes(s.id);
+    return `<div class="lv ${got?"done":""}" style="border-bottom:1px solid var(--line2)">
+      <span class="no">${got?"✓":"·"}</span>
+      <span class="bd"><b>${s.name}</b><small>${s.desc}</small></span>
+      <span class="st">${got?"已盖":"未盖"}</span></div>`;
+  }).join("")+ (S.safeOpen?`<div class="lv done"><span class="no">✓</span><span class="bd"><b>宝盒印章</b><small>开盒取出</small></span><span class="st">已取</span></div>`:"");
+}
+
+/* 关卡详情弹层（复用保险箱层） */
+function openLevel(l){
+  const done=S.done.includes(l.id);
+  const hinted=S.hints.includes(l.id);
+  const box=document.createElement("div");
+  box.className="safe";
+  box.style.maxHeight="84vh";
+  box.style.overflowY="auto";
+  box.innerHTML=`
+    <button class="close" data-close>✕</button>
+    <div class="pn mono" style="font:500 9px/1 var(--mono);letter-spacing:.16em;color:var(--red)">POINT ${pad(l.id)} / 05 · ${l.type}</div>
+    <h3 style="margin:8px 0 4px">${SPOTS.find(s=>s.id===l.spot).name}</h3>
+    <p class="sub" style="margin-bottom:12px">${l.motif} · 已集 ${done?"✓":"—"}</p>
+    <div class="card" style="padding:12px;margin-bottom:10px">
+      <p class="small" style="margin:0 0 6px"><b style="color:var(--ink)">看点</b> ${l.look}</p>
+      <p class="small" style="margin:0">${l.intro}</p>
+    </div>
+    <div class="card" style="padding:12px;margin-bottom:10px">
+      <p class="small" style="margin:0 0 8px"><b style="color:var(--ink)">现场任务</b> ${l.task}</p>
+      <p class="small" style="margin:0;color:var(--ink2)">奖励：${l.reward}</p>
+    </div>
+    ${l.q?`<div class="card" style="padding:12px">
+      <p style="margin:0 0 8px;font-size:13px;font-weight:500">${l.q}</p>
+      <div id="optWrap">${l.opts.map((o,i)=>`<button class="btn ghost notch" style="margin-top:6px;font-size:12px;justify-content:flex-start" data-opt="${i}">${String.fromCharCode(65+i)}. ${o}</button>`).join("")}</div>
+      <p class="msg" id="lvMsg" style="margin:8px 0 0"></p>
+    </div>`:""}
+    <div class="row" style="margin-top:12px">
+      <button class="btn ghost notch" data-hint ${hinted?"disabled":""}>${hinted?"提示已用":"用 1 次提示"}</button>
+      <button class="btn notch" data-ok ${done?"disabled":""}>${done?"已完成":"提交核对"}</button>
+    </div>`;
+  document.body.appendChild(box);
+  const wrap=document.createElement("div");
+  wrap.id="lvWrap"; wrap.style.cssText="position:fixed;inset:0;z-index:61;background:rgba(10,10,10,.62);display:flex;align-items:center;justify-content:center;padding:18px";
+  document.body.appendChild(wrap);
+  wrap.appendChild(box);
+  wrap.onclick=e=>{ if(e.target===wrap) wrap.remove(); };
+  box.querySelector("[data-close]").onclick=()=>wrap.remove();
+
+  let picked=null;
+  box.querySelectorAll("[data-opt]").forEach(b=>b.onclick=()=>{
+    picked=Number(b.dataset.opt);
+    box.querySelectorAll("[data-opt]").forEach(x=>x.style.boxShadow="inset 0 0 0 1px var(--ink)");
+    b.style.boxShadow="inset 0 0 0 2px var(--red)";
+  });
+  box.querySelector("[data-hint]").onclick=()=>{
+    if(S.hints.includes(l.id)) return;
+    S.hints.push(l.id); save();
+    box.querySelector("[data-hint]").disabled=true;
+    box.querySelector("[data-hint]").textContent="提示已用";
+    box.querySelector("#lvMsg").textContent="提示："+l.hint;
+  };
+  box.querySelector("[data-ok]").onclick=()=>{
+    if(done) return;
+    if(picked===null){ box.querySelector("#lvMsg").textContent="先选一个答案"; return; }
+    if(picked!==l.a){ box.querySelector("#lvMsg").textContent="再对照现场看一看"; return; }
+    wrap.remove();
+    completeLevel(l);
+  };
+}
+const CODE_MAP={2:"4",3:"3",4:"2",5:"5"};  // 待定：第 3/4/5 位密码
+function completeLevel(l){
+  if(!S.done.includes(l.id)) S.done.push(l.id);
+  l.spot && !S.frags.includes(l.spot) && S.frags.push(l.spot);
+  if(CODE_MAP[l.id]) S["code"+l.id]=CODE_MAP[l.id];
+  save();
+  stampAnim(l);
+  renderTasks(); renderHome();
+  if(allDone()) toast("五关完成，去背包开保险箱");
+  else toast(`第 ${l.id} 关完成，${l.reward}`);
+}
+function stampAnim(l){
+  const el=document.createElement("div");
+  el.style.cssText="position:fixed;inset:0;z-index:90;display:grid;place-items:center;pointer-events:none";
+  el.innerHTML=`<div style="width:120px;height:120px;background:#E0492A;color:#fff;display:grid;place-content:center;justify-items:center;font:500 22px/1 var(--sans);letter-spacing:.1em;transform:rotate(-8deg) scale(1.6);opacity:0;box-shadow:0 0 0 3px #F7F4EC,0 0 0 4px #E0492A;animation:stampIn .55s steps(6) forwards">${pad(l.id)}<small style="font:400 8px/1 var(--mono);letter-spacing:.14em;margin-top:6px">已集</small></div>`;
+  document.body.appendChild(el);
+  setTimeout(()=>el.remove(),900);
+}
+
+/* ============ 保险箱 ============ */
+function openSafe(){
+  if(!S.done.includes(1)||!S.done.includes(2)){
+    toast("先完成点位 1、2，拿到道具卡 b、c");
+    return;
+  }
+  if(S.safeOpen){
+    showSafeResult();
+    return;
+  }
+  $("#safe").classList.add("on");
+  $("#dial").textContent="—";
+  $("#safeMsg").textContent="";
+}
+$("#safeClose").onclick=()=>$("#safe").classList.remove("on");
+$("#safe").onclick=e=>{ if(e.target.id==="safe") $("#safe").classList.remove("on"); };
+$("#safeGo").onclick=()=>{
+  const b=($("#safeB").value||"").trim();
+  const c=($("#safeC").value||"").trim().toUpperCase();
+  if(!b||!c){ $("#safeMsg").textContent="两组答案都填上"; return; }
+  const dial=$("#dial"); dial.classList.add("spin");
+  setTimeout(()=>{
+    dial.classList.remove("spin");
+    if(b===CFG.safeB&&c===CFG.safeC){
+      S.safeOpen=true; S.code1=CFG.code1;
+      if(!S.stamps.includes("box")) S.stamps.push("box");
+      save();
+      showSafeResult(); renderHome(); renderBag();
+    }else{
+      dial.textContent="✕";
+      $("#safeMsg").textContent="再想想：b 是纹样上的数字，c 是模块排位的字母";
+    }
+  },820);
+};
+function showSafeResult(){
+  const s=$("#safe").querySelector(".safe");
+  s.innerHTML=`<button class="close" id="safeClose2">✕</button>
+    <h3>保险箱已开</h3>
+    <p class="sub">取出密题卡 1</p>
+    <div class="result"><div class="big">${S.code1||CFG.code1}</div>
+      <p>第一位密码</p>
+      <button class="btn notch" id="safeDone">收进背包 →</button>
+    </div>`;
+  $("#safeClose2").onclick=()=>$("#safe").classList.remove("on");
+  $("#safeDone").onclick=()=>{ $("#safe").classList.remove("on"); go("bag"); };
+  $("#safe").classList.add("on");
+}
+
+/* ============ 背包 ============ */
+function renderBag(){
+  $("#fragGrid").innerHTML=SPOTS.map(s=>{
+    const has=S.frags.includes(s.id);
+    return `<div class="slot ${has?"has":""}">
+      <b>${has?(s.motif||"·").slice(0,2):pad(s.id)}</b>
+      <small>${pad(s.id)}</small></div>`;
+  }).join("");
+  const code=[S.code1||"",S.code2||"",S.code3||"",S.code4||"",S.code5||""];
+  $("#codeSlots").innerHTML=code.map((v,i)=>`<div style="flex:1;height:46px;display:grid;place-items:center;box-shadow:inset 0 0 0 1px ${v?"var(--ink)":"var(--line)"};background:#fff;font:500 20px/1 var(--mono);color:${v?"var(--ink)":"var(--ink2)"}">${v||"·"}</div>`).join("");
+  const got=code.filter(Boolean).length;
+  $("#codeHint").textContent=got>=2?`已集 ${got} 位，还差 ${5-got} 位`:"五位密码按点位 1—5 顺序排列。";
+  renderHome();
+}
+$("#btnExchange").onclick=()=>openExchange();
+
+/* ============ 兑换 ============ */
+function openExchange(){
+  $("#exchange").classList.add("on");
+  $("#exMsg").textContent="";
+  const ins=$$("#exInputs input"); ins.forEach(i=>i.value="");
+  setTimeout(()=>ins[0].focus(),120);
+}
+$("#exClose").onclick=()=>$("#exchange").classList.remove("on");
+$$("#exInputs input").forEach((inp,i,arr)=>{
+  inp.oninput=()=>{ inp.value=inp.value.replace(/\D/g,"").slice(0,1); if(inp.value&&arr[i+1]) arr[i+1].focus(); };
+});
+$("#exGo").onclick=()=>{
+  const v=$$("#exInputs input").map(i=>i.value).join("");
+  if(v.length<5){ $("#exMsg").textContent="五位都要填"; return; }
+  const have=[S.code1,S.code2,S.code3,S.code4,S.code5].filter(Boolean).length;
+  if(have<5){ $("#exMsg").textContent=`还有 ${5-have} 位密码没拿到`; return; }
+  if(v!==CFG.final.join("")){ $("#exMsg").textContent="密码不对，再对一遍点位顺序"; return; }
+  if(!S.stamps.includes("s7")||!S.stamps.includes("s8")){ $("#exMsg").textContent="还差美食章：7、8 号点位各一枚"; return; }
+  S.finished=true; S.finishAt=new Date().toISOString(); save();
+  $("#exchange").classList.remove("on");
+  showFinish();
+};
+function showFinish(){
+  const wrap=document.createElement("div");
+  wrap.style.cssText="position:fixed;inset:0;z-index:95;background:rgba(10,10,10,.7);display:flex;align-items:center;justify-content:center;padding:18px";
+  wrap.innerHTML=`<div class="safe" style="text-align:center">
+    <div class="done-wrap">
+      <div class="stampbig">完成<small style="font:400 8px/1 var(--mono);letter-spacing:.14em;margin-top:4px">NO.${String(Math.floor(Math.random()*900)+100)}</small></div>
+      <h3>恭喜走完酉州</h3>
+      <p>${S.name||"玩家"} · ${S.ticket||"游客"}<br>${new Date().toLocaleDateString("zh-CN")} · 桃源广场</p>
+    </div>
+    <button class="btn notch" style="margin-top:16px" id="finClose">收下</button>
+  </div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector("#finClose").onclick=()=>wrap.remove();
+}
+
+/* ============ 我的 ============ */
+function renderMe(){
+  $("#meName").textContent=S.name||"—";
+  $("#meTicket").textContent=S.guest?"游客模式":(S.ticket||"—");
+  $("#mePid").textContent=S.pid||"—";
+  $("#meAt").textContent=S.at?new Date(S.at).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
+  $("#meDone").textContent=`${S.done.length} / 5`;
+  $("#meFrag").textContent=`${S.frags.length} / 8`;
+  $("#meStamp").textContent=`${S.stamps.length} / 3`;
+  $("#meSafe").textContent=S.safeOpen?"已开启":"未开启";
+}
+$("#btnReset").onclick=()=>{
+  if(!confirm("清空本机进度？票证需要重新输入。")) return;
+  localStorage.removeItem(KEY); S=blank(); go("home"); $("#gate").classList.remove("off");
+};
+$("#btnStaff").onclick=()=>openStaff();
+
+/* ============ 工作人员端 ============ */
+let staffAuthed=false;
+function openStaff(){
+  $("#staff").classList.add("on");
+  renderStaff();
+}
+$("#staffClose").onclick=()=>{ $("#staff").classList.remove("on"); };
+function renderStaff(){
+  const body=$("#staffBody");
+  if(!staffAuthed){
+    body.innerHTML=`<div class="card">
+      <p class="small" style="margin:0 0 10px">输入点位码进入。点位码由运营方分配，防止串点发放。</p>
+      <div class="field"><label class="mono" style="font:500 9px/1 var(--mono);letter-spacing:.14em;color:var(--ink2);display:block;margin-bottom:6px">点位码</label>
+      <input id="staffCode" placeholder="例如 YZ01" style="width:100%;padding:12px;border:0;box-shadow:inset 0 0 0 1px var(--ink);font:500 15px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;outline:0"></div>
+      <p class="small" id="staffErr" style="color:var(--red);min-height:14px;margin:6px 0 10px"></p>
+      <button class="btn notch" id="staffGo">进入</button>
+      <p class="small" style="margin:12px 0 0">演示码：YZ01–YZ05、YZ07、YZ08</p>
+    </div>`;
+    $("#staffGo").onclick=()=>{
+      const c=($("#staffCode").value||"").trim().toUpperCase();
+      if(!/^YZ0[1-8]$/.test(c)){ $("#staffErr").textContent="点位码不对"; return; }
+      staffAuthed=true; staffPoint=c.slice(-2); renderStaff();
+    };
+    return;
+  }
+  const st=JSON.parse(localStorage.getItem("kq-staff-log")||"[]");
+  const today=st.filter(x=>x.d.slice(0,10)===new Date().toISOString().slice(0,10));
+  body.innerHTML=`
+    <div class="card">
+      <div class="kv"><span>当前点位</span><b>${staffPoint} · ${(SPOTS.find(s=>pad(s.id)===staffPoint)||{}).name||"—"}</b></div>
+      <div class="kv"><span>今日发放</span><b>${today.filter(x=>x.type==="give").length}</b></div>
+      <div class="kv"><span>今日核销</span><b>${today.filter(x=>x.type==="check").length}</b></div>
+      <div class="kv" style="border:0"><span>累计</span><b>${st.length}</b></div>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <p class="small" style="margin:0 0 10px">发放：输入玩家编号（「我的」页可见），点选发放内容。</p>
+      <input id="staffPid" placeholder="玩家编号 例如 Q8K2F" style="width:100%;padding:12px;border:0;box-shadow:inset 0 0 0 1px var(--ink);font:500 14px/1 var(--mono);letter-spacing:.1em;outline:0;margin-bottom:8px">
+      <div class="row" style="flex-wrap:wrap">
+        <button class="btn ghost notch" style="flex:1 1 30%;font-size:11px;padding:11px 8px" data-give="碎片">发碎片</button>
+        <button class="btn ghost notch" style="flex:1 1 30%;font-size:11px;padding:11px 8px" data-give="道具">发道具卡</button>
+        <button class="btn ghost notch" style="flex:1 1 30%;font-size:11px;padding:11px 8px" data-give="美食章">发美食章</button>
+      </div>
+      <p class="small" id="staffMsg" style="margin:8px 0 0;min-height:14px"></p>
+    </div>
+    <div class="card" style="margin-top:10px">
+      <p class="small" style="margin:0 0 8px">最近记录</p>
+      ${st.slice(-8).reverse().map(x=>`<div class="kv"><span>${x.pid} · ${x.type==="give"?"发放":"核销"}</span><b>${x.what}</b></div>`).join("")||'<p class="small">暂无</p>'}
+    </div>
+    <button class="btn ghost notch" style="margin-top:12px" id="staffOut">退出点位</button>`;
+  $("#staffOut").onclick=()=>{ staffAuthed=false; renderStaff(); };
+  body.querySelectorAll("[data-give]").forEach(b=>b.onclick=()=>{
+    const pid=($("#staffPid").value||"").trim().toUpperCase();
+    if(!/^Q[A-Z0-9]{4,6}$/.test(pid)){ $("#staffMsg").textContent="先填玩家编号"; return; }
+    const log=JSON.parse(localStorage.getItem("kq-staff-log")||"[]");
+    log.push({pid,type:"give",what:b.dataset.give,d:new Date().toISOString(),point:staffPoint});
+    localStorage.setItem("kq-staff-log",JSON.stringify(log));
+    $("#staffMsg").textContent=`已给 ${pid} 发放${b.dataset.give}`;
+    renderStaff();
+  });
+}
+
+/* ============ 启动 ============ */
+load();
+function boot(){
+  if(S.ticket||S.guest){ $("#gate").classList.add("off"); go("home"); }
+  else go("home");
+}
+boot();
+window.addEventListener("resize",()=>{ if(tab==="map") renderMapPage(); });
+})();
+</script>
+</body>
+</html>
