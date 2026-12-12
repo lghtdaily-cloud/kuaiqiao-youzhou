@@ -228,8 +228,75 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .grid4 .sl img{width:100%;height:100%;object-fit:cover}
 .grid4 .sl span{position:absolute;left:0;top:0;background:var(--ink);color:var(--paper);font:500 7.5px/1 var(--mono);letter-spacing:.1em;padding:3px 5px}
 
+/* 地图（复刻网站版） */
+.st-legend{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 10px}
+.chip{
+  font:500 9.5px/1 var(--mono);letter-spacing:.06em;padding:7px 10px;
+  box-shadow:inset 0 0 0 1px var(--ink);background:var(--paper);color:var(--ink);
+  transition:.2s var(--step);
+}
+.chip.on{background:var(--ink);color:var(--paper)}
+.mapbox2{position:relative;height:56vh;min-height:340px;box-shadow:0 0 0 1px var(--ink);overflow-y:auto;overflow-x:hidden;background:var(--paper2);scrollbar-width:none;-ms-overflow-style:none}
+.mapbox2::-webkit-scrollbar{display:none}
+.mapinner{position:relative;line-height:0}
+.mapbox2 .mapbg{width:100%;height:auto;display:block;filter:saturate(.9) contrast(1.03) brightness(1.02)}
+.mapsvg{position:absolute;inset:0}
+.mapsvg svg{display:block;width:100%;height:100%}
+.map-note{
+  position:sticky;left:10px;bottom:10px;display:inline-block;background:rgba(255,255,255,.94);
+  font:400 7.5px/1.6 var(--mono);letter-spacing:.06em;color:var(--ink2);
+  padding:6px 8px;box-shadow:inset 0 0 0 1px var(--line);z-index:3;
+}
+.map-note b{color:var(--ink)}
+.route-path{fill:none;stroke:var(--blue);stroke-width:2.5;stroke-dasharray:7 7;stroke-linecap:square}
+.route-path.draw{animation:dash 2.6s linear both}
+@keyframes dash{from{stroke-dashoffset:840}to{stroke-dashoffset:0}}
+.st{cursor:pointer}
+.st rect.box{fill:var(--paper);transition:fill .2s var(--step),stroke .2s var(--step);stroke:var(--ink);stroke-width:1.5}
+.st text.num{font:500 15px var(--mono);fill:var(--ink);pointer-events:none}
+.st.done rect.box{fill:var(--blue);stroke:var(--blue)}
+.st.done text.num{fill:#fff}
+.st.need rect.box{fill:var(--yellow);stroke:var(--ink)}
+.st.active rect.box{fill:var(--red);stroke:var(--red)}
+.st.active text.num{fill:#fff}
+.st.dim{opacity:.28}
+.st .ring{fill:none;stroke:var(--red);stroke-width:1.5;opacity:0;transition:opacity .3s}
+.st.active .ring{opacity:.6}
+.st .lbl text{
+  font:500 19px var(--sans);fill:var(--ink);pointer-events:none;
+  paint-order:stroke fill;stroke:#fff;stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;
+}
+.st .lbl .sub{font:400 12px var(--mono);fill:#333;letter-spacing:.04em;stroke-width:2.5px}
+.st .lead{stroke:rgba(255,255,255,.85);stroke-width:1.5}
+.compass{font-family:var(--mono);font-size:7.5px;letter-spacing:.12em;fill:#fff;paint-order:stroke fill;stroke:rgba(0,0,0,.5);stroke-width:3px}
+
+.route-panel{border:1px solid var(--ink);border-top:0;background:var(--paper)}
+.route-top{padding:14px 14px 12px;border-bottom:1px solid var(--ink)}
+.route-top .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.route-top h3{font:500 16px/1.2 var(--sans);letter-spacing:-.01em;margin:0}
+.route-top strong{font:500 22px/1 var(--sans);color:var(--red);letter-spacing:-.02em}
+.route-top p{font-size:11px;color:var(--ink2);margin:6px 0 10px;line-height:1.7}
+.bar{height:4px;background:var(--line2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s var(--step)}
+.ri{
+  display:grid;grid-template-columns:32px 1fr auto;gap:10px;align-items:center;width:100%;text-align:left;
+  padding:11px 14px;border-bottom:1px solid var(--line2);transition:background .18s var(--step);
+}
+.ri.active{background:var(--mist)}
+.ri[hidden]{display:none}
+.ri .n{font:500 12px/1 var(--mono);color:var(--red)}
+.ri.done .n{color:var(--blue)}
+.ri b{display:block;font-size:12.5px;font-weight:500;line-height:1.4}
+.ri small{display:block;font:400 8.5px/1.5 var(--mono);color:var(--ink2);margin-top:2px;letter-spacing:.02em}
+.ri .s{font:500 8.5px/1 var(--mono);letter-spacing:.06em;color:var(--ink2)}
+.ri.done .s{color:var(--blue)}
+.route-foot{
+  border-top:1px solid var(--ink);padding:9px 14px;display:flex;justify-content:space-between;gap:12px;
+  font:400 8px/1 var(--mono);letter-spacing:.06em;color:var(--ink2);
+}
+
 /* 底部弹出详情 */
-.sheetbox{position:fixed;inset:0;z-index:62;background:rgba(10,10,10,.55);display:flex;align-items:flex-end}
+.sheetbox{position:fixed;inset:0;z-index:72;background:rgba(10,10,10,.55);display:flex;align-items:flex-end}
 .sheet{
   width:100%;max-width:520px;margin:0 auto;background:var(--paper);max-height:82vh;overflow-y:auto;
   padding:20px var(--gutter) calc(44px + env(safe-area-inset-bottom));box-shadow:0 -1px 0 var(--ink);
@@ -313,7 +380,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .kv b{font:500 13px/1 var(--mono)}
 .kv span{color:var(--ink2)}
 
-.sheet.full{height:92vh;max-height:92vh;padding:0 var(--gutter) calc(30px + env(safe-area-inset-bottom));overflow-y:auto}
+.sheet.full{height:100vh;max-height:100vh;padding:0 var(--gutter) calc(30px + env(safe-area-inset-bottom));overflow-y:auto}
 .spothero{position:relative;margin:0 calc(-1 * var(--gutter)) 14px;background:var(--paper2)}
 .spothero img{display:block;width:100%;height:250px;object-fit:cover}
 .spothero .tag{position:absolute;left:0;bottom:0;background:var(--paper);font:500 8.5px/1 var(--mono);letter-spacing:.12em;padding:6px 9px}
@@ -426,24 +493,29 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 
     <!-- 导航 -->
     <section class="page" id="p-map">
-      <div class="marq" style="margin:0 -16px 14px"><div class="marq-track" id="marq"></div></div>
-      <div class="sect-h"><h2>古城点位</h2><span class="kick">8 STOPS · 卫星底图</span></div>
-      <div class="mapwrap" id="mapWrap">
-        <img src="assets/map/youzhou-sat.jpg" alt="酉州古城卫星底图" id="mapImg">
-        <div class="pins" id="pins"></div>
+      <div class="marq" style="margin:0 -16px 12px"><div class="marq-track" id="marq"></div></div>
+      <div class="st-legend">
+        <button class="chip on" data-filter="all">全部 08</button>
+        <button class="chip" data-filter="craft">织与绣</button>
+        <button class="chip" data-filter="history">馆与史</button>
+        <button class="chip" data-filter="dance">歌舞</button>
+        <button class="chip" data-filter="food">土家味道</button>
       </div>
-      <p class="small" style="margin:10px 0 0">点地图编号或下面的列表，看非遗介绍与照片，可一键跳高德、腾讯地图导航。</p>
-      <div class="card" id="spotList" style="margin-top:12px;padding:4px 14px"></div>
-
-      <div class="sect" style="margin-top:18px">
-        <div class="sect-h"><h2>现场照片</h2><span class="kick">FIELD NOTES</span></div>
-        <div class="strip" id="fieldStrip"></div>
+      <div class="mapbox2"><div class="mapinner">
+        <img class="mapbg" src="assets/map/youzhou-sat.jpg" alt="酉州古城卫星底图">
+        <div class="mapsvg" id="mapSvg"></div>
+        </div>
+        <div class="map-note"><b>GCJ-02</b> · 等距投影 · 上为北<br>主街约 1.2 KM，8 个点位</div>
       </div>
-
-      <div class="sect">
-        <div class="sect-h"><h2>展陈位</h2><span class="kick">8 SLOTS</span></div>
-        <div class="grid4" id="slotGrid"></div>
-      </div>
+      <aside class="route-panel">
+        <div class="route-top">
+          <div class="row"><h3>解密路线</h3><strong id="progText">0 / 8</strong></div>
+          <p>南门乘车到北门，从 01 号往南走 8 站。进度只存本机。</p>
+          <div class="bar"><i id="progBar"></i></div>
+        </div>
+        <div class="route-list" id="routeList"></div>
+        <div class="route-foot"><span>DX 08 · SEAL 08</span><button id="resetProg">重置本机进度</button></div>
+      </aside>
     </section>
 
     <!-- 任务 -->
@@ -586,21 +658,21 @@ const CFG={
 
 /* 8 个点位（导航与碎片） */
 const SPOTS=[
- {id:1,face:"04",name:"西兰卡普展销馆",sub:"密码点位 1",motif:"太阳纹",stage:1,kind:"key",lat:28.866250,lng:108.763480,
+ {id:1,cat:"craft",face:"04",name:"西兰卡普展销馆",sub:"密码点位 1",motif:"太阳纹",stage:1,kind:"key",lat:28.866250,lng:108.763480,
   task:"向店员问一句：传统被面和现在的文创，纹样是怎么变的？",desc:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰，也有包袋、挂画、首饰。"},
- {id:2,face:"05",name:"西兰卡普手工工作坊",sub:"打卡点",motif:"四十八勾",stage:0,kind:"check",lat:28.865750,lng:108.763520,
+ {id:2,cat:"craft",face:"05",name:"西兰卡普手工工作坊",sub:"打卡点",motif:"四十八勾",stage:0,kind:"check",lat:28.865750,lng:108.763520,
   task:"看织机，数一数经线分成几组，记下挑花的走向。",desc:"坊内有大型织机与传统老织机。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭传承人心中纹样逐排织就。"},
- {id:3,face:"12",name:"酉州非遗馆",sub:"密码点位 2",motif:"凤凰纹",stage:2,kind:"key",lat:28.865150,lng:108.763540,
+ {id:3,cat:"craft",face:"12",name:"酉州非遗馆",sub:"密码点位 2",motif:"凤凰纹",stage:2,kind:"key",lat:28.865150,lng:108.763540,
   task:"找到「凤凰」纹样布料，记下上面的数字。",desc:"馆藏明清至民国时期的西兰卡普与苗绣老绣片，并用图解呈现织造工序。本关的凤凰纹与第 8 道工序都在这里。"},
- {id:4,face:"28",name:"酉州文学馆",sub:"密码点位 3",motif:"云纹",stage:3,kind:"key",lat:28.863750,lng:108.763650,
+ {id:4,cat:"history",face:"28",name:"酉州文学馆",sub:"密码点位 3",motif:"云纹",stage:3,kind:"key",lat:28.863750,lng:108.763650,
   task:"翻《酉州志》，找到土家英雄的名字。",desc:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居。馆藏地方志记录古城建制沿革与族群脉络。"},
- {id:5,face:"26",name:"苗绣工作坊",sub:"密码点位 4",motif:"蝴蝶纹",stage:4,kind:"key",lat:28.861686,lng:108.763030,
+ {id:5,cat:"craft",face:"26",name:"苗绣工作坊",sub:"密码点位 4",motif:"蝴蝶纹",stage:4,kind:"key",lat:28.861686,lng:108.763030,
   task:"新图与旧图逐处对照，找出那一处不同。",desc:"苗绣 2006 年列入首批国家级非遗。酉阳苗绣融合渝湘黔边区苗族针法与土家族审美，纹样多取自苗族古歌。"},
- {id:6,face:"20",name:"摆手堂",sub:"密码点位 5",motif:"回纹",stage:5,kind:"key",lat:28.860350,lng:108.764500,
+ {id:6,cat:"dance",face:"20",name:"摆手堂",sub:"密码点位 5",motif:"回纹",stage:5,kind:"key",lat:28.860350,lng:108.764500,
   task:"看动作分解图，把四个动作排好序。",desc:"土家族摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎。"},
- {id:7,face:"16",name:"民族融合壁画区",sub:"打卡点",motif:"花纹",stage:0,kind:"check",lat:28.858750,lng:108.765120,
+ {id:7,cat:"history",face:"16",name:"民族融合壁画区",sub:"打卡点",motif:"花纹",stage:0,kind:"check",lat:28.858750,lng:108.765120,
   task:"在壁画时间轴上，找出最早的那个事件。",desc:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉到当代非遗保护。"},
- {id:8,face:"09",name:"土家美食打卡区",sub:"打卡点",motif:"水纹",stage:0,kind:"check",lat:28.858050,lng:108.765330,
+ {id:8,cat:"food",face:"09",name:"土家美食打卡区",sub:"打卡点",motif:"水纹",stage:0,kind:"check",lat:28.858050,lng:108.765330,
   task:"拍一张招牌或灶台，记下食物的名字。",desc:"土家饮食顺应山地环境。油茶汤驱寒饱腹，是土家人的早餐；八大碗承载节庆待客；苕粉、烧饼伴随日常劳作。"}
 ];
 
@@ -728,30 +800,82 @@ $("#btnMap2").onclick=()=>go("map");
 $("#btnSafe2").onclick=()=>openSafe();
 
 /* ============ 地图 ============ */
+const reduceMotion=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const MAP={n:28.8686,s:28.8558,w:108.7608,e:108.7678};
+const MAP_W=660, MAP_H=1378;
+const MOB_TAG={1:"展销馆",2:"工作坊",3:"非遗馆",4:"文学馆",5:"苗绣坊",6:"摆手堂",7:"壁画区",8:"美食区"};
 const merc=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
 function pinPos(lat,lng){
   const y1=merc(MAP.n),y2=merc(MAP.s);
-  return {x:(lng-MAP.w)/(MAP.e-MAP.w)*100,y:(y1-merc(lat))/(y1-y2)*100};
+  return {x:(lng-MAP.w)/(MAP.e-MAP.w)*MAP_W, y:(y1-merc(lat))/(y1-y2)*MAP_H};
 }
-const spotDone=s=>s.stage>=1&&s.stage<=5?S.done.includes(s.stage):(s.id===7?S.stamps.includes("s7"):s.id===8?S.stamps.includes("s8"):false);
+const spotDone=s=>s.stage>=1&&s.stage<=5?S.done.includes(s.stage):S.arrived.includes(s.id);
+let mapFilter="all", curMapId=null;
+
 function renderMapPage(){
-  $("#pins").innerHTML=SPOTS.map(s=>{
-    const p=pinPos(s.lat,s.lng);
-    return `<button class="pin ${s.kind==="check"?"check":""} ${spotDone(s)||S.arrived.includes(s.id)?"done":""}" style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%" data-spot="${s.id}">
-      ${pad(s.id)}</button>`;
+  const pos=SPOTS.map(s=>{ const p=pinPos(s.lat,s.lng); return {s,x:p.x,y:p.y}; });
+  const GAP=44;
+  const sorted=pos.slice().sort((a,b)=>a.y-b.y);
+  let prev=-1e9;
+  sorted.forEach(o=>{ o.ly=Math.max(o.y-10, prev+GAP); prev=o.ly; });
+  const over=sorted[sorted.length-1].ly-(MAP_H-30);
+  if(over>0) sorted.forEach(o=>{ o.ly-=over; });
+  for(let i=sorted.length-1;i>0;i--){ if(sorted[i].ly-sorted[i-1].ly<GAP) sorted[i-1].ly=sorted[i].ly-GAP; }
+
+  const nodes=pos.map(({s,x,y,ly})=>{
+    const done=spotDone(s), need=s.kind==="key"&&!done, act=curMapId===s.id;
+    const cls=[done?"done":"",need?"need":"",act?"active":"",(mapFilter!=="all"&&s.cat!==mapFilter)?"dim":""].join(" ");
+    const needLead=Math.abs(ly-y)>8;
+    const lead=needLead?`<line class="lead" x1="${(x+20).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+24).toFixed(1)}" y2="${ly.toFixed(1)}"/>`:"";
+    return `${lead}<g class="st ${cls}" data-spot="${s.id}">
+      <rect class="ring" x="${(x-24).toFixed(1)}" y="${(y-24).toFixed(1)}" width="48" height="48"/>
+      <rect class="box" x="${(x-19).toFixed(1)}" y="${(y-19).toFixed(1)}" width="38" height="38"/>
+      <text class="num" x="${x.toFixed(1)}" y="${(y+5.5).toFixed(1)}" text-anchor="middle">${pad(s.id)}</text>
+      <g class="lbl"><text x="${(x+26).toFixed(1)}" y="${(ly+7).toFixed(1)}">${MOB_TAG[s.id]}</text></g>
+    </g>`;
   }).join("");
-  $$("#pins .pin").forEach(b=>b.onclick=()=>openSpot(Number(b.dataset.spot)));
-  $("#spotList").innerHTML=SPOTS.map(s=>{
-    const d=spotDone(s);
-    return `<button class="lv ${d?"done":""}" data-open="${s.id}" style="padding:11px 0">
-      <span class="no">${pad(s.id)}</span>
-      <span class="bd"><b>${s.name}</b><small>${s.motif} · ${s.sub}</small></span>
-      <span class="st">${d?"已完成":(s.kind==="check"?"打卡点":"待解")}</span></button>`;
+
+  const d=SPOTS.map((s,i)=>{ const p=pinPos(s.lat,s.lng); return `${i?"L":"M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(" ");
+
+  $("#mapSvg").innerHTML=`<svg viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="none" role="img" aria-label="酉州古城八处点位">
+    <path class="route-path${reduceMotion?"":" draw"}" d="${d}"/>
+    ${nodes}
+    <g transform="translate(${MAP_W-70},54)">
+      <text class="compass" x="24" y="0" text-anchor="end">N</text>
+      <line x1="4" y1="6" x2="4" y2="34" stroke="#fff" stroke-width="1.5"/>
+      <path d="M4 4 L0 14 L8 14 Z" fill="#fff"/>
+      <line x1="4" y1="52" x2="30" y2="52" stroke="#fff" stroke-width="1.5"/>
+      <line x1="4" y1="48" x2="4" y2="56" stroke="#fff" stroke-width="1.5"/>
+      <line x1="30" y1="48" x2="30" y2="56" stroke="#fff" stroke-width="1.5"/>
+      <text class="compass" x="4" y="70">0 — 200 M</text>
+    </g>
+    <text class="compass" x="${MAP_W-14}" y="${MAP_H-12}" text-anchor="end">SCHEMATIC · GCJ-02</text>
+  </svg>`;
+
+  $$("#mapSvg .st").forEach(g=>g.onclick=()=>{ curMapId=Number(g.dataset.spot); renderMapPage(); openSpot(curMapId); });
+
+  const doneN=SPOTS.filter(spotDone).length;
+  $("#progText").textContent=`${doneN} / 8`;
+  $("#progBar").style.width=`${doneN/8*100}%`;
+  $("#routeList").innerHTML=SPOTS.map(s=>{
+    const dn=spotDone(s);
+    return `<button class="ri ${dn?"done":""} ${curMapId===s.id?"active":""}" data-ri="${s.id}" ${mapFilter!=="all"&&s.cat!==mapFilter?"hidden":""}>
+      <span class="n">${pad(s.id)}</span>
+      <span><b>${s.name}</b><small>${s.motif} · ${s.sub}</small></span>
+      <span class="s">${dn?"已集印":"待探索"}</span></button>`;
   }).join("");
-  $$("#spotList [data-open]").forEach(b=>b.onclick=()=>openSpot(Number(b.dataset.open)));
-  renderFieldNotes();
+  $$("#routeList [data-ri]").forEach(b=>b.onclick=()=>{ curMapId=Number(b.dataset.ri); renderMapPage(); openSpot(curMapId); });
 }
+$$(".st-legend .chip").forEach(c=>c.onclick=()=>{
+  mapFilter=c.dataset.filter;
+  $$(".st-legend .chip").forEach(x=>x.classList.toggle("on",x===c));
+  renderMapPage();
+});
+$("#resetProg").onclick=()=>{
+  if(!confirm("清空本机进度？票证需要重新输入。")) return;
+  localStorage.removeItem(KEY); S=blank(); curMapId=null; go("home"); $("#gate").classList.remove("off");
+};
+
 const navAmap=s=>`https://uri.amap.com/marker?position=${s.lng},${s.lat}&name=${encodeURIComponent(s.name)}&src=youzhou&coordinate=gaode&callnative=1`;
 const navTmap=s=>`https://apis.map.qq.com/uri/v1/marker?marker=coord:${s.lat},${s.lng};title:${encodeURIComponent(s.name)}&referer=youzhou`;
 
@@ -1162,8 +1286,8 @@ function renderFieldNotes(){
   if(grid) grid.innerHTML=SPOTS.map(s=>`<div class="sl"><span>${pad(s.id)}</span><img src="assets/photos/${s.face}.webp" alt="${s.name}" loading="lazy"></div>`).join("");
 }
 function initMarquee(){
-  const items=["YOUZHOU QUEST","08 STOPS","1.2 KM","XILANKAPU 西兰卡普","MIAO EMBROIDERY 苗绣",
-    "BAISHOU DANCE 摆手舞","MASK OPERA 面具阳戏","TUJIA FOOD 土家味道"];
+  const items=["西兰卡普展销馆","手工工作坊","酉州非遗馆","酉州文学馆","苗绣工作坊","摆手堂",
+    "民族融合壁画区","土家美食打卡区","YOUZHOU QUEST","08 STOPS","1.2 KM"];
   const line=items.map(t=>`<span>${t}</span>`).join("");
   const m=$("#marq"); if(m) m.innerHTML=line+line;
 }
