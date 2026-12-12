@@ -178,6 +178,33 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .pin.check.done{background:#8B8B8B;color:#fff;box-shadow:0 0 0 1px #8B8B8B}
 .pin{width:28px;height:28px;font-size:10.5px}
 
+/* 点位图 */
+.spotimg{position:relative;margin:0 0 12px;box-shadow:0 0 0 1px var(--ink);overflow:hidden;background:var(--paper2)}
+.spotimg img{display:block;width:100%;height:190px;object-fit:cover}
+.spotimg .tag{position:absolute;left:0;top:0;background:var(--paper);font:500 8.5px/1 var(--mono);letter-spacing:.12em;padding:5px 8px}
+
+/* 织锦带 */
+.band{position:relative;border-top:1px solid var(--ink);border-bottom:1px solid var(--ink);background:var(--paper);overflow:hidden;line-height:0}
+.band canvas{display:block;width:100%;height:84px}
+.band-meta{display:flex;justify-content:space-between;padding:5px 12px;font:400 8px/1 var(--mono);letter-spacing:.12em;color:var(--ink2);border-top:1px solid var(--line2)}
+
+/* 跑马灯 */
+.marq{overflow:hidden;height:30px;display:flex;align-items:center;background:var(--ink);color:var(--paper)}
+.marq-track{display:flex;white-space:nowrap;animation:marq 26s linear infinite}
+.marq span{font:400 9px/1 var(--mono);letter-spacing:.2em;padding:0 18px;text-transform:uppercase;opacity:.9}
+.marq span::after{content:"";display:inline-block;width:4px;height:4px;background:var(--yellow);margin-left:18px;vertical-align:1px}
+@keyframes marq{to{transform:translateX(-50%)}}
+
+/* 图鉴 */
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.strip .it{flex:0 0 132px}
+.strip .it img{width:100%;height:92px;object-fit:cover;box-shadow:0 0 0 1px var(--ink)}
+.strip .it b{display:block;font:400 8.5px/1.4 var(--mono);letter-spacing:.04em;color:var(--ink2);margin-top:5px}
+.grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.grid4 .sl{position:relative;aspect-ratio:4/3;overflow:hidden;box-shadow:0 0 0 1px var(--ink);background:var(--paper2)}
+.grid4 .sl img{width:100%;height:100%;object-fit:cover}
+.grid4 .sl span{position:absolute;left:0;top:0;background:var(--ink);color:var(--paper);font:500 7.5px/1 var(--mono);letter-spacing:.1em;padding:3px 5px}
+
 /* 底部弹出详情 */
 .sheetbox{position:fixed;inset:0;z-index:62;background:rgba(10,10,10,.55);display:flex;align-items:flex-end}
 .sheet{
@@ -318,6 +345,9 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
   <main id="main">
     <!-- 首页 -->
     <section class="page on" id="p-home">
+      <div class="band" style="margin:0 -16px 14px">
+        <canvas id="weave"></canvas>
+      </div>
       <div class="hero-prog">
         <div class="top">
           <div><h3 id="homeTitle">准备出发</h3><div class="ticket mono" id="homeTicket">未激活</div></div>
@@ -326,7 +356,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
         <div class="nums">
           <div><b id="nDone">0</b><span>已通关 / 5</span></div>
           <div><b id="nFrag">0</b><span>纹样碎片 / 8</span></div>
-          <div><b id="nStamp">0</b><span>美食章 / 3</span></div>
+          <div><b id="nStamp">0</b><span>打卡点 / 3</span></div>
         </div>
         <div class="cta"><button class="btn red notch" id="btnContinue">继续游戏 →</button></div>
       </div>
@@ -353,6 +383,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 
     <!-- 导航 -->
     <section class="page" id="p-map">
+      <div class="marq" style="margin:0 -16px 14px"><div class="marq-track" id="marq"></div></div>
       <div class="sect-h"><h2>古城点位</h2><span class="kick">8 STOPS · 卫星底图</span></div>
       <div class="mapwrap" id="mapWrap">
         <img src="assets/map/youzhou-sat.jpg" alt="酉州古城卫星底图" id="mapImg">
@@ -360,6 +391,16 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
       </div>
       <p class="small" style="margin:10px 0 0">点地图编号或下面的列表，看非遗介绍与照片，可一键跳高德、腾讯地图导航。</p>
       <div class="card" id="spotList" style="margin-top:12px;padding:4px 14px"></div>
+
+      <div class="sect" style="margin-top:18px">
+        <div class="sect-h"><h2>现场照片</h2><span class="kick">FIELD NOTES</span></div>
+        <div class="strip" id="fieldStrip"></div>
+      </div>
+
+      <div class="sect">
+        <div class="sect-h"><h2>展陈位</h2><span class="kick">8 SLOTS</span></div>
+        <div class="grid4" id="slotGrid"></div>
+      </div>
     </section>
 
     <!-- 任务 -->
@@ -367,7 +408,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
       <div class="sect-h"><h2>我的任务</h2><span class="kick">5 LEVELS</span></div>
       <div class="card" id="lvList"></div>
       <div class="sect" style="margin-top:16px">
-        <div class="sect-h"><h2>集章</h2><span class="kick">2 STAMPS</span></div>
+        <div class="sect-h"><h2>可选打卡</h2><span class="kick">3 SPOTS</span></div>
         <div class="card" id="stampList"></div>
       </div>
     </section>
@@ -406,7 +447,7 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
         <div class="card">
           <div class="kv"><span>通关</span><b id="meDone">0 / 5</b></div>
           <div class="kv"><span>碎片</span><b id="meFrag">0 / 8</b></div>
-          <div class="kv"><span>美食章</span><b id="meStamp">0 / 3</b></div>
+          <div class="kv"><span>打卡点</span><b id="meStamp">0 / 3</b></div>
           <div class="kv" style="border:0"><span>宝盒</span><b id="meSafe">未开启</b></div>
         </div>
       </div>
@@ -502,21 +543,21 @@ const CFG={
 
 /* 8 个点位（导航与碎片） */
 const SPOTS=[
- {id:1,name:"西兰卡普展销馆",sub:"密码点位 1",motif:"太阳纹",stage:1,kind:"key",lat:28.866250,lng:108.763480,
+ {id:1,face:"04",name:"西兰卡普展销馆",sub:"密码点位 1",motif:"太阳纹",stage:1,kind:"key",lat:28.866250,lng:108.763480,
   desc:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰，也有包袋、挂画、首饰。"},
- {id:2,name:"西兰卡普手工工作坊",sub:"打卡点",motif:"四十八勾",stage:0,kind:"check",lat:28.865750,lng:108.763520,
+ {id:2,face:"05",name:"西兰卡普手工工作坊",sub:"打卡点",motif:"四十八勾",stage:0,kind:"check",lat:28.865750,lng:108.763520,
   desc:"坊内有大型织机与传统老织机。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭传承人心中纹样逐排织就。"},
- {id:3,name:"酉州非遗馆",sub:"密码点位 2",motif:"凤凰纹",stage:2,kind:"key",lat:28.865150,lng:108.763540,
+ {id:3,face:"12",name:"酉州非遗馆",sub:"密码点位 2",motif:"凤凰纹",stage:2,kind:"key",lat:28.865150,lng:108.763540,
   desc:"馆藏明清至民国时期的西兰卡普与苗绣老绣片，并用图解呈现织造工序。本关的凤凰纹与第 8 道工序都在这里。"},
- {id:4,name:"酉州文学馆",sub:"密码点位 3",motif:"云纹",stage:3,kind:"key",lat:28.863750,lng:108.763650,
+ {id:4,face:"28",name:"酉州文学馆",sub:"密码点位 3",motif:"云纹",stage:3,kind:"key",lat:28.863750,lng:108.763650,
   desc:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居。馆藏地方志记录古城建制沿革与族群脉络。"},
- {id:5,name:"苗绣工作坊",sub:"密码点位 4",motif:"蝴蝶纹",stage:4,kind:"key",lat:28.861686,lng:108.763030,
+ {id:5,face:"26",name:"苗绣工作坊",sub:"密码点位 4",motif:"蝴蝶纹",stage:4,kind:"key",lat:28.861686,lng:108.763030,
   desc:"苗绣 2006 年列入首批国家级非遗。酉阳苗绣融合渝湘黔边区苗族针法与土家族审美，纹样多取自苗族古歌。"},
- {id:6,name:"摆手堂",sub:"密码点位 5",motif:"回纹",stage:5,kind:"key",lat:28.860350,lng:108.764500,
+ {id:6,face:"20",name:"摆手堂",sub:"密码点位 5",motif:"回纹",stage:5,kind:"key",lat:28.860350,lng:108.764500,
   desc:"土家族摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎。"},
- {id:7,name:"民族融合壁画区",sub:"打卡点",motif:"花纹",stage:0,kind:"check",lat:28.858750,lng:108.765120,
+ {id:7,face:"16",name:"民族融合壁画区",sub:"打卡点",motif:"花纹",stage:0,kind:"check",lat:28.858750,lng:108.765120,
   desc:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉到当代非遗保护。"},
- {id:8,name:"土家美食打卡区",sub:"打卡点",motif:"水纹",stage:0,kind:"check",lat:28.858050,lng:108.765330,
+ {id:8,face:"09",name:"土家美食打卡区",sub:"打卡点",motif:"水纹",stage:0,kind:"check",lat:28.858050,lng:108.765330,
   desc:"土家饮食顺应山地环境。油茶汤驱寒饱腹，是土家人的早餐；八大碗承载节庆待客；苕粉、烧饼伴随日常劳作。"}
 ];
 
@@ -560,11 +601,13 @@ const LEVELS=[
 ];
 
 /* 集章 */
-const STAMPS=[
- {id:"s7",name:"土家八大碗",desc:"按单吃一轮，工作人员盖章"},
- {id:"s8",name:"土家油茶汤",desc:"喝一碗，盖下最后一章"},
- {id:"box",name:"宝盒印章",desc:"五位密码开盒时取出"}
+const CHECKPOINTS=[
+ {spot:2,name:"西兰卡普手工工作坊",desc:"看织机与通经断纬，可选打卡"},
+ {spot:7,name:"民族融合壁画区",desc:"三族共居时间轴，可选打卡"},
+ {spot:8,name:"土家美食打卡区",desc:"八大碗、油茶汤，可选打卡"}
 ];
+const checkDone=id=>S.arrived.includes(id);
+const checkCount=()=>CHECKPOINTS.filter(c=>S.arrived.includes(c.spot)).length;
 
 /* ============ 状态 ============ */
 const KEY="kq-yzxy-v1";
@@ -633,7 +676,7 @@ function renderHome(){
   $("#homeStage").textContent=`STAGE ${Math.min(st,5)}/5`;
   $("#nDone").textContent=done;
   $("#nFrag").textContent=fragCount();
-  $("#nStamp").textContent=stampCount()+ (S.safeOpen?1:0);
+  $("#nStamp").textContent=checkCount();
   $("#btnContinue").textContent=done>=5?"查看任务":"继续游戏 →";
   $("#helpPhone").textContent=CFG.helpPhone;
 }
@@ -664,6 +707,7 @@ function renderMapPage(){
       <span class="st">${d?"已完成":(s.kind==="check"?"打卡点":"待解")}</span></button>`;
   }).join("");
   $$("#spotList [data-open]").forEach(b=>b.onclick=()=>openSpot(Number(b.dataset.open)));
+  renderFieldNotes();
 }
 const navAmap=s=>`https://uri.amap.com/marker?position=${s.lng},${s.lat}&name=${encodeURIComponent(s.name)}&src=youzhou&coordinate=gaode&callnative=1`;
 const navTmap=s=>`https://apis.map.qq.com/uri/v1/marker?marker=coord:${s.lat},${s.lng};title:${encodeURIComponent(s.name)}&referer=youzhou`;
@@ -675,6 +719,7 @@ function openSpot(id){
   wrap.className="sheetbox";
   wrap.innerHTML=`<div class="sheet">
     <button class="close" data-x>✕</button>
+    <div class="spotimg"><span class="tag">展陈位 ${pad(s.id)}</span><img src="assets/photos/${s.face}.webp" alt="${s.name}现场照" loading="lazy"></div>
     <div class="pn">POINT ${pad(s.id)} / 08</div>
     <h3>${s.name}</h3>
     <p class="sub">${s.motif} · ${s.sub}</p>
@@ -698,7 +743,7 @@ function openSpot(id){
   const checkBtn=wrap.querySelector("[data-check]");
   if(checkBtn) checkBtn.onclick=()=>{
     if(!S.arrived.includes(s.id)){ S.arrived.push(s.id); save(); }
-    toast(`${s.name} · 已打卡`); wrap.remove(); renderMapPage();
+    toast(`${s.name} · 已打卡`); wrap.remove(); renderMapPage(); renderTasks(); renderHome();
   };
 }
 
@@ -723,13 +768,14 @@ function renderTasks(){
     if(!unlocked){ toast("先完成上一关"); return; }
     openLevel(l);
   });
-  $("#stampList").innerHTML=STAMPS.map(s=>{
-    const got=S.stamps.includes(s.id);
-    return `<div class="lv ${got?"done":""}" style="border-bottom:1px solid var(--line2)">
-      <span class="no">${got?"✓":"·"}</span>
-      <span class="bd"><b>${s.name}</b><small>${s.desc}</small></span>
-      <span class="st">${got?"已盖":"未盖"}</span></div>`;
-  }).join("")+ (S.safeOpen?`<div class="lv done"><span class="no">✓</span><span class="bd"><b>宝盒印章</b><small>开盒取出</small></span><span class="st">已取</span></div>`:"");
+  $("#stampList").innerHTML=CHECKPOINTS.map(c=>{
+    const got=S.arrived.includes(c.spot);
+    return `<div class="lv ${got?"done":""}" data-jump="${c.spot}" style="border-bottom:1px solid var(--line2)">
+      <span class="no">${got?"✓":pad(c.spot)}</span>
+      <span class="bd"><b>${c.name}</b><small>${c.desc}</small></span>
+      <span class="st">${got?"已打卡":"去打卡"}</span></div>`;
+  }).join("");
+  $$("#stampList [data-jump]").forEach(b=>b.onclick=()=>openSpot(Number(b.dataset.jump)));
 }
 
 /* 关卡详情弹层（复用保险箱层） */
@@ -891,7 +937,7 @@ $("#exGo").onclick=()=>{
   const have=[S.code1,S.code2,S.code3,S.code4,S.code5].filter(Boolean).length;
   if(have<5){ $("#exMsg").textContent=`还有 ${5-have} 位密码没拿到`; return; }
   if(v!==CFG.final.join("")){ $("#exMsg").textContent="密码不对，再对一遍点位顺序"; return; }
-  if(!S.stamps.includes("s7")||!S.stamps.includes("s8")){ $("#exMsg").textContent="还差美食章：7、8 号点位各一枚"; return; }
+
   S.finished=true; S.finishAt=new Date().toISOString(); save();
   $("#exchange").classList.remove("on");
   showFinish();
@@ -899,16 +945,19 @@ $("#exGo").onclick=()=>{
 function showFinish(){
   const wrap=document.createElement("div");
   wrap.style.cssText="position:fixed;inset:0;z-index:95;background:rgba(10,10,10,.7);display:flex;align-items:center;justify-content:center;padding:18px";
-  wrap.innerHTML=`<div class="safe" style="text-align:center">
+  wrap.innerHTML=`<div class="safe" style="text-align:center;max-height:88vh;overflow-y:auto">
     <div class="done-wrap">
       <div class="stampbig">完成<small style="font:400 8px/1 var(--mono);letter-spacing:.14em;margin-top:4px">NO.${String(Math.floor(Math.random()*900)+100)}</small></div>
       <h3>恭喜走完酉州</h3>
       <p>${S.name||"玩家"} · ${S.ticket||"游客"}<br>${new Date().toLocaleDateString("zh-CN")} · 桃源广场</p>
     </div>
+    <div class="band" style="margin:16px -20px 0"><canvas id="finWeave"></canvas><div class="band-meta"><span>XILANKAPU · PIXEL WEAVE</span><span>08 SEALS</span></div></div>
+    <canvas id="finPixel" style="width:100%;height:66px;margin:10px 0 0"></canvas>
     <button class="btn notch" style="margin-top:16px" id="finClose">收下</button>
   </div>`;
   document.body.appendChild(wrap);
   wrap.querySelector("#finClose").onclick=()=>wrap.remove();
+  setTimeout(()=>{ drawWeaveTo(wrap.querySelector("#finWeave"),777); drawPixelTextTo(wrap.querySelector("#finPixel"),"YOUZHOU QUEST"); },60);
 }
 
 /* ============ 我的 ============ */
@@ -919,7 +968,7 @@ function renderMe(){
   $("#meAt").textContent=S.at?new Date(S.at).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
   $("#meDone").textContent=`${S.done.length} / 5`;
   $("#meFrag").textContent=`${S.frags.length} / 8`;
-  $("#meStamp").textContent=`${S.stamps.length} / 3`;
+  $("#meStamp").textContent=`${checkCount()} / 3`;
   $("#meSafe").textContent=S.safeOpen?"已开启":"未开启";
 }
 $("#btnReset").onclick=()=>{
@@ -987,6 +1036,79 @@ function renderStaff(){
     $("#staffMsg").textContent=`已给 ${pid} 发放${b.dataset.give}`;
     renderStaff();
   });
+}
+
+/* ============ 像素织锦带 / 像素字 / 图鉴 ============ */
+function drawWeaveTo(cv,seedInit){
+  if(!cv) return;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  const W=cv.clientWidth||320,H=cv.clientHeight||84;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const cell=14,cols=Math.ceil(W/cell),rows=Math.ceil(H/cell);
+  const P=["#FFFFFF","#E0492A","#3B5BD9","#F5C518","#D8FF00","#0A0A0A"];
+  let seed=seedInit||20261212;
+  const rnd=()=> (seed=(seed*1103515245+12345)&0x7fffffff)/0x7fffffff;
+  const bA=2,bB=2,mt=bA,mb=rows-bB;
+  const C=Array.from({length:rows},()=>Array(cols).fill(null));
+  for(let c=0;c<cols;c++){
+    for(let r=0;r<bA;r++) C[r][c]=(r===0&&c%4===0)?P[3]:((c%2===0&&r%2===0)?P[5]:null);
+    for(let r=mb;r<rows;r++){ const k=r-mb; C[r][c]=(k===0)?P[5]:((c%8===0)?P[1]:((c%2===0&&k%2===0)?P[5]:null)); }
+    const motif=[0,1,2][Math.floor(c/6)%3];
+    for(let r=mt;r<mb;r++){
+      const t=(r-mt)/(mb-mt),center=Math.abs(t-0.5)*2;
+      let on=false,col=P[5];
+      if(motif===0){ on=(Math.abs(center*3-(0.5+0.5*Math.sin(c*0.55)))<0.9); col=(c%17===0)?P[1]:((c%11===0)?P[2]:P[5]); }
+      else if(motif===1){ on=(Math.abs((r+c)%9-4)<2); col=(r%9===0)?P[3]:P[5]; }
+      else { on=(c%5<2?(Math.abs(center-0.5)<0.28):(Math.abs(t-0.5)<0.12)); col=(c%23===0)?P[2]:P[5]; }
+      if(on&&rnd()>0.16) C[r][c]=col; else if(rnd()>0.96) C[r][c]=P[1];
+    }
+  }
+  let col=0;
+  const step=()=>{
+    const lim=Math.min(cols,col+2);
+    for(;col<lim;col++) for(let r=0;r<rows;r++){ const v=C[r][col]; if(!v) continue; g.fillStyle=v; g.fillRect(col*cell,r*cell,cell-1,cell-1); }
+    if(col<cols) setTimeout(step,38);
+  };
+  step();
+}
+function drawPixelTextTo(cv,text,color){
+  if(!cv) return;
+  const dpr=Math.min(2,devicePixelRatio||1);
+  const W=cv.clientWidth||320,H=cv.clientHeight||64;
+  cv.width=W*dpr; cv.height=H*dpr;
+  const g=cv.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,W,H);
+  const block=Math.max(4,Math.floor(H/12));
+  const small=document.createElement("canvas");
+  small.width=Math.ceil(W/block)+2; small.height=Math.ceil(H/block)+2;
+  const sx=small.getContext("2d");
+  const fs=9;
+  sx.font=`500 ${fs}px "Sneak",monospace`; sx.textBaseline="middle"; sx.textAlign="center";
+  const tw=sx.measureText(text).width;
+  sx.font=`500 ${Math.min(fs,fs*(small.width-4)/Math.max(1,tw))}px "Sneak",monospace`;
+  sx.fillStyle=color||"#0A0A0A";
+  sx.fillText(text,small.width/2,small.height/2);
+  const data=sx.getImageData(0,0,small.width,small.height).data;
+  for(let y=0;y<small.height;y++) for(let x=0;x<small.width;x++){
+    if(data[(y*small.width+x)*4+3]>120){
+      g.fillStyle=(x+y)%19===0?"#E0492A":(color||"#0A0A0A");
+      g.fillRect(x*block,y*block,block-1,block-1);
+    }
+  }
+}
+const FIELD=[["02","古城街巷 · 52号附近"],["03","古城街巷与门脸"],["11","17号建筑"],["13","24号客栈"],
+  ["14","原乡老师工作室"],["15","街巷牌坊"],["16","巷内壁画"],["24","三抚松风牌坊"],["25","灯笼与花饰"]];
+function renderFieldNotes(){
+  const strip=$("#fieldStrip");
+  if(strip) strip.innerHTML=FIELD.map(([id,nm])=>`<div class="it"><img src="assets/photos/${id}.webp" alt="${nm}" loading="lazy"><b>${nm}</b></div>`).join("");
+  const grid=$("#slotGrid");
+  if(grid) grid.innerHTML=SPOTS.map(s=>`<div class="sl"><span>${pad(s.id)}</span><img src="assets/photos/${s.face}.webp" alt="${s.name}" loading="lazy"></div>`).join("");
+}
+function initMarquee(){
+  const items=["YOUZHOU QUEST","08 STOPS","1.2 KM","XILANKAPU 西兰卡普","MIAO EMBROIDERY 苗绣",
+    "BAISHOU DANCE 摆手舞","MASK OPERA 面具阳戏","TUJIA FOOD 土家味道"];
+  const line=items.map(t=>`<span>${t}</span>`).join("");
+  const m=$("#marq"); if(m) m.innerHTML=line+line;
 }
 
 /* ============ 云照片（接 youzhou-quest 那套云服务） ============ */
@@ -1114,11 +1236,13 @@ $("#photoInput").onchange=async e=>{
 /* ============ 启动 ============ */
 load();
 refreshSess();
+initMarquee();
 function boot(){
   if(S.ticket||S.guest){ $("#gate").classList.add("off"); go("home"); }
   else go("home");
 }
 boot();
+setTimeout(()=>drawWeaveTo($("#weave")),80);
 window.addEventListener("resize",()=>{ if(tab==="map") renderMapPage(); });
 })();
 </script>
