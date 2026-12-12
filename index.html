@@ -174,6 +174,8 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
   font:500 11px/1 var(--mono);cursor:pointer;z-index:2;
 }
 .pin.done{background:var(--red);color:#fff;box-shadow:0 0 0 1px var(--red),0 2px 8px rgba(0,0,0,.45)}
+.pin.check{background:rgba(255,255,255,.82);color:#333;box-shadow:0 0 0 1px rgba(0,0,0,.55),0 2px 8px rgba(0,0,0,.35)}
+.pin.check.done{background:#8B8B8B;color:#fff;box-shadow:0 0 0 1px #8B8B8B}
 .pin{width:28px;height:28px;font-size:10.5px}
 
 /* 底部弹出详情 */
@@ -500,21 +502,21 @@ const CFG={
 
 /* 8 个点位（导航与碎片） */
 const SPOTS=[
- {id:1,name:"西兰卡普展销馆",sub:"看织锦",motif:"太阳纹",stage:1,lat:28.866250,lng:108.763480,
+ {id:1,name:"西兰卡普展销馆",sub:"密码点位 1",motif:"太阳纹",stage:1,kind:"key",lat:28.866250,lng:108.763480,
   desc:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰，也有包袋、挂画、首饰。"},
- {id:2,name:"西兰卡普手工工作坊",sub:"通经断纬",motif:"四十八勾",stage:0,lat:28.865750,lng:108.763520,
+ {id:2,name:"西兰卡普手工工作坊",sub:"打卡点",motif:"四十八勾",stage:0,kind:"check",lat:28.865750,lng:108.763520,
   desc:"坊内有大型织机与传统老织机。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭传承人心中纹样逐排织就。"},
- {id:3,name:"酉州非遗馆",sub:"凤凰谜面",motif:"凤凰纹",stage:2,lat:28.865150,lng:108.763540,
+ {id:3,name:"酉州非遗馆",sub:"密码点位 2",motif:"凤凰纹",stage:2,kind:"key",lat:28.865150,lng:108.763540,
   desc:"馆藏明清至民国时期的西兰卡普与苗绣老绣片，并用图解呈现织造工序。本关的凤凰纹与第 8 道工序都在这里。"},
- {id:4,name:"酉州文学馆",sub:"藏头查志",motif:"云纹",stage:3,lat:28.863750,lng:108.763650,
+ {id:4,name:"酉州文学馆",sub:"密码点位 3",motif:"云纹",stage:3,kind:"key",lat:28.863750,lng:108.763650,
   desc:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居。馆藏地方志记录古城建制沿革与族群脉络。"},
- {id:5,name:"苗绣工作坊",sub:"找不同",motif:"蝴蝶纹",stage:4,lat:28.861686,lng:108.763030,
+ {id:5,name:"苗绣工作坊",sub:"密码点位 4",motif:"蝴蝶纹",stage:4,kind:"key",lat:28.861686,lng:108.763030,
   desc:"苗绣 2006 年列入首批国家级非遗。酉阳苗绣融合渝湘黔边区苗族针法与土家族审美，纹样多取自苗族古歌。"},
- {id:6,name:"摆手堂",sub:"排舞步",motif:"回纹",stage:5,lat:28.860350,lng:108.764500,
+ {id:6,name:"摆手堂",sub:"密码点位 5",motif:"回纹",stage:5,kind:"key",lat:28.860350,lng:108.764500,
   desc:"土家族摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎。"},
- {id:7,name:"民族融合壁画区",sub:"三族共居",motif:"花纹",stage:0,lat:28.858750,lng:108.765120,
+ {id:7,name:"民族融合壁画区",sub:"打卡点",motif:"花纹",stage:0,kind:"check",lat:28.858750,lng:108.765120,
   desc:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉到当代非遗保护。"},
- {id:8,name:"土家美食打卡区",sub:"八大碗油茶",motif:"水纹",stage:6,lat:28.858050,lng:108.765330,
+ {id:8,name:"土家美食打卡区",sub:"打卡点",motif:"水纹",stage:0,kind:"check",lat:28.858050,lng:108.765330,
   desc:"土家饮食顺应山地环境。油茶汤驱寒饱腹，是土家人的早餐；八大碗承载节庆待客；苕粉、烧饼伴随日常劳作。"}
 ];
 
@@ -650,7 +652,7 @@ const spotDone=s=>s.stage>=1&&s.stage<=5?S.done.includes(s.stage):(s.id===7?S.st
 function renderMapPage(){
   $("#pins").innerHTML=SPOTS.map(s=>{
     const p=pinPos(s.lat,s.lng);
-    return `<button class="pin ${spotDone(s)?"done":""}" style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%" data-spot="${s.id}">
+    return `<button class="pin ${s.kind==="check"?"check":""} ${spotDone(s)||S.arrived.includes(s.id)?"done":""}" style="left:${p.x.toFixed(2)}%;top:${p.y.toFixed(2)}%" data-spot="${s.id}">
       ${pad(s.id)}</button>`;
   }).join("");
   $$("#pins .pin").forEach(b=>b.onclick=()=>openSpot(Number(b.dataset.spot)));
@@ -659,7 +661,7 @@ function renderMapPage(){
     return `<button class="lv ${d?"done":""}" data-open="${s.id}" style="padding:11px 0">
       <span class="no">${pad(s.id)}</span>
       <span class="bd"><b>${s.name}</b><small>${s.motif} · ${s.sub}</small></span>
-      <span class="st">${d?"已打卡":"去看"}</span></button>`;
+      <span class="st">${d?"已完成":(s.kind==="check"?"打卡点":"待解")}</span></button>`;
   }).join("");
   $$("#spotList [data-open]").forEach(b=>b.onclick=()=>openSpot(Number(b.dataset.open)));
 }
@@ -684,7 +686,7 @@ function openSpot(id){
     </div>
     <div class="acts">
       <button class="btn ghost notch" data-photo>拍照 / 传照片</button>
-      ${lv?`<button class="btn notch" data-task>去第 ${lv.id} 关</button>`:`<button class="btn ghost notch" data-close>关闭</button>`}
+      ${lv?`<button class="btn notch" data-task>去第 ${lv.id} 关</button>`:`<button class="btn notch" data-check>${S.arrived.includes(s.id)?"已打卡":"到此打卡"}</button>`}
     </div>
   </div>`;
   document.body.appendChild(wrap);
@@ -693,8 +695,11 @@ function openSpot(id){
   wrap.querySelector("[data-photo]").onclick=()=>pickPhoto(id); loadSpotPhotos(id, wrap.querySelector("#spotPhotos"));
   const taskBtn=wrap.querySelector("[data-task]");
   if(taskBtn) taskBtn.onclick=()=>{ wrap.remove(); go("task"); setTimeout(()=>{const el=$("#lv-"+lv.id); if(el) el.scrollIntoView({block:"center"});},140); };
-  const closeBtn=wrap.querySelector("[data-close]");
-  if(closeBtn) closeBtn.onclick=()=>wrap.remove();
+  const checkBtn=wrap.querySelector("[data-check]");
+  if(checkBtn) checkBtn.onclick=()=>{
+    if(!S.arrived.includes(s.id)){ S.arrived.push(s.id); save(); }
+    toast(`${s.name} · 已打卡`); wrap.remove(); renderMapPage();
+  };
 }
 
 /* ============ 任务 ============ */
