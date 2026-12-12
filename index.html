@@ -1381,7 +1381,7 @@ function drawPixelBand(cv,lines,color){
       sx.font=`700 ${fs}px "Sneak",monospace`;
       m=sx.measureText(t);
       const asc=m.actualBoundingBoxAscent||fs*0.78, desc=m.actualBoundingBoxDescent||fs*0.22;
-      if(asc+desc<=lineH*0.72 && m.width<=small.width-4) break;
+      if(asc+desc<=lineH*0.72 && m.width<=small.width*0.9) break;
     }
     sx.font=`700 ${fs}px "Sneak",monospace`;
     m=sx.measureText(t);
