@@ -1064,7 +1064,17 @@ async function signed(c,path){
   return "";
 }
 async function loadSpotPhotos(pointId,box){
-  box.innerHTML='<p class="empty">读取中…</p>';
+  const local=getLocalPhotos(pointId);
+  if(local.length){
+    box.innerHTML=local.map(u=>`<span class="ph"><img src="${u}" alt="本机照片" loading="lazy"></span>`).join("")
+      + (sessionStorage.getItem("kq-photo-hint")?"":`<p class="empty">照片存在本机，别人看不到</p>`);
+    sessionStorage.setItem("kq-photo-hint","1");
+    return;
+  }
+  box.innerHTML='<p class="empty">还没有照片，点下方按钮拍一张</p>';
+  return;
+  /* 云端分支（原域名环境恢复后可启用） */
+  /* eslint-disable no-unreachable */
   const c=cloudReady();
   if(!c){ box.innerHTML='<p class="empty">云服务未加载</p>'; return; }
   if(!sess){ box.innerHTML='<p class="empty">登录后可看所有人传的照片</p>'; return; }
@@ -1076,31 +1086,29 @@ async function loadSpotPhotos(pointId,box){
   const urls=await Promise.all(rows.map(r=>signed(c,r.storage_path)));
   box.innerHTML=rows.map((r,i)=>urls[i]?`<span class="ph"><img src="${urls[i]}" alt="${r.owner_name||"寻遗人"} 上传" loading="lazy"></span>`:"").join("");
 }
+/* 本机照片（云端不可用时的降级，每点最多 3 张） */
+const PHOTO_KEY=id=>"kq-photos-"+id;
+function getLocalPhotos(id){ try{ return JSON.parse(localStorage.getItem(PHOTO_KEY(id))||"[]"); }catch(e){ return []; } }
+function addLocalPhoto(id,url){
+  const a=getLocalPhotos(id); a.unshift(url);
+  try{ localStorage.setItem(PHOTO_KEY(id),JSON.stringify(a.slice(0,3))); }catch(e){}
+}
 async function pickPhoto(pointId){
-  await refreshSess();
-  if(!sess){ pendingPoint=pointId; openLogin(); return; }
   pendingPoint=pointId;
   $("#photoInput").click();
 }
 $("#photoInput").onchange=async e=>{
   const f=e.target.files&&e.target.files[0]; e.target.value="";
   if(!f||!pendingPoint) return;
-  const c=cloudReady(); if(!c) return;
-  await refreshSess();
-  if(!sess){ openLogin(); return; }
-  toast("正在上传…");
+  toast("正在处理…");
   try{
-    const blob=await compressImg(f,1600,0.82);
-    const uid=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now());
-    const path=c.storage.sharedPath(sess.user.id,`photos/${pad(pendingPoint)}/${uid}.jpg`);
-    const up=await c.storage.upload(path,blob,{contentType:"image/jpeg",cacheControl:"3600"});
-    if(up.error) throw new Error(up.error.message||"上传失败");
-    const ins=await c.database.from("photos").insert([{point_id:pendingPoint,owner_name:sess.user.name||null,storage_path:path}]);
-    if(ins.error) throw new Error(ins.error.message||"记录失败");
-    toast("已上传，所有人可见");
+    const blob=await compressImg(f,900,0.72);
+    const url=await new Promise((res,rej)=>{ const fr=new FileReader(); fr.onload=()=>res(fr.result); fr.onerror=rej; fr.readAsDataURL(blob); });
+    addLocalPhoto(pendingPoint,url);
+    toast("照片已存在本机，可随时查看");
     const box=document.querySelector("#spotPhotos");
     if(box) loadSpotPhotos(pendingPoint,box);
-  }catch(err){ toast("上传失败："+(err&&err.message||"重试")); }
+  }catch(err){ toast("处理失败："+(err&&err.message||"换一张")); }
 };
 
 /* ============ 启动 ============ */
