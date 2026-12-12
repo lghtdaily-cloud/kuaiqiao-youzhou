@@ -11,7 +11,7 @@
 @font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Medium.woff2") format("woff2");font-weight:500;font-display:swap}
 @font-face{font-family:"Sneak";src:url("assets/fonts/Sneak-Light.woff") format("woff");font-weight:300;font-display:swap}
 :root{
-  --paper:#F7F4EC; --card:#FFFFFF; --ink:#0A0A0A; --ink2:#8B8B8B;
+  --paper:#FFFFFF; --paper2:#F4F4F2; --mist:#EDEDEA; --card:#FFFFFF; --ink:#0A0A0A; --ink2:#8B8B8B;
   --red:#E0492A; --blue:#3B5BD9; --yellow:#F5C518; --neon:#D8FF00;
   --line:rgba(10,10,10,.13); --line2:rgba(10,10,10,.06);
   --cell:14px; --gutter:16px; --step:steps(6); --step4:steps(4);
@@ -68,7 +68,8 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .sect{margin-bottom:20px}
 .sect-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 10px}
 .sect-h h2{margin:0;font:500 17px/1.2 var(--sans);letter-spacing:-.01em}
-.sect-h .kick{font:400 8.5px/1 var(--mono);letter-spacing:.18em;color:var(--ink2);text-transform:uppercase}
+.sect-h .kick{font:500 9px/1 var(--mono);letter-spacing:.18em;color:var(--ink2);text-transform:uppercase;display:inline-flex;align-items:center;gap:7px}
+.sect-h .kick::before{content:"";width:6px;height:6px;background:var(--red)}
 .card{background:var(--card);box-shadow:0 0 0 1px var(--ink);padding:14px}
 .card + .card{margin-top:10px}
 .muted{color:var(--ink2)}
@@ -76,10 +77,12 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .mono{font-family:var(--mono);letter-spacing:.06em}
 .btn{
   display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
-  background:var(--ink);color:#fff;font:500 13px/1 var(--mono);letter-spacing:.1em;padding:15px 18px;
-  transition:background .2s var(--step);
+  background:var(--red);color:#fff;font:500 13px/1 var(--mono);letter-spacing:.1em;padding:15px 18px;
+  transition:background .2s var(--step),transform .2s var(--step);
 }
 .btn:active{background:var(--blue)}
+.btn.dark{background:var(--ink)}
+.btn.dark:active{background:var(--blue)}
 .btn.red{background:var(--red)}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);clip-path:none}
 .btn.ghost:active{background:var(--ink);color:var(--paper)}
@@ -103,6 +106,26 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 #gate .err{margin:0 0 10px;min-height:14px;font-size:11.5px;color:var(--red)}
 #gate .hint{margin-top:16px;font:400 9px/1.7 var(--mono);letter-spacing:.02em;color:var(--ink2)}
 #gate .ghostbtn{margin-top:8px;font:500 10px/1 var(--mono);letter-spacing:.1em;color:var(--ink2);text-decoration:underline;text-underline-offset:4px}
+
+/* 首屏 */
+.hero{position:relative;padding:6px 0 18px}
+.hero h1{margin:0;font:400 clamp(46px,13.5vw,64px)/.94 var(--sans);letter-spacing:-.035em}
+.hero h1 .ln{display:block;overflow:hidden}
+.hero h1 .ln>span{display:block;transform:translateY(112%);animation:lineUp .95s var(--step) both}
+.hero h1 .ln:nth-child(2)>span{animation-delay:.08s}
+.hero h1 em,.hero h1 i{font-style:normal;color:var(--red)}
+@keyframes lineUp{to{transform:translateY(0)}}
+.hero .lede{margin:14px 0 0;max-width:30ch;font-size:13px;line-height:1.8;color:#333}
+.hero-stats{display:flex;gap:18px;margin-top:16px;padding-top:12px;border-top:1px solid var(--line)}
+.hero-stats b{display:block;font:500 22px/1 var(--sans);letter-spacing:-.02em}
+.hero-stats span{display:block;margin-top:4px;font:400 8px/1 var(--mono);letter-spacing:.1em;color:var(--ink2)}
+.hero .seal{
+  position:absolute;right:0;top:6px;width:58px;height:58px;background:var(--red);color:#fff;
+  display:grid;place-content:center;justify-items:center;gap:1px;
+  font:500 13px/1.05 var(--sans);letter-spacing:.06em;transform:rotate(-4deg);
+}
+.hero .seal small{font:400 6.5px/1 var(--mono);letter-spacing:.12em;opacity:.86;margin-top:2px}
+.hero .kick i{width:6px;height:6px;background:var(--red);display:inline-block;margin-right:7px}
 
 /* 进度 */
 .hero-prog{position:relative;background:var(--ink);color:var(--paper);padding:18px;overflow:hidden}
@@ -290,6 +313,15 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .kv b{font:500 13px/1 var(--mono)}
 .kv span{color:var(--ink2)}
 
+.sheet.full{height:92vh;max-height:92vh;padding:0 var(--gutter) calc(30px + env(safe-area-inset-bottom));overflow-y:auto}
+.spothero{position:relative;margin:0 calc(-1 * var(--gutter)) 14px;background:var(--paper2)}
+.spothero img{display:block;width:100%;height:250px;object-fit:cover}
+.spothero .tag{position:absolute;left:0;bottom:0;background:var(--paper);font:500 8.5px/1 var(--mono);letter-spacing:.12em;padding:6px 9px}
+.spothero .close{position:absolute;right:14px;top:14px;background:var(--paper);box-shadow:inset 0 0 0 1px var(--ink)}
+.taskbox{background:var(--paper2);padding:12px 13px;box-shadow:inset 0 0 0 1px var(--line);margin-top:10px}
+.taskbox b{display:block;font:500 9px/1 var(--mono);letter-spacing:.14em;color:var(--red);margin-bottom:6px}
+.taskbox p{margin:0;font-size:12.5px;line-height:1.8;color:#333}
+
 /* 登录 */
 #loginbox{position:fixed;inset:0;z-index:64;background:rgba(10,10,10,.62);display:none;align-items:center;justify-content:center;padding:18px}
 #loginbox.on{display:flex}
@@ -345,7 +377,18 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
   <main id="main">
     <!-- 首页 -->
     <section class="page on" id="p-home">
-      <div class="band" style="margin:0 -16px 14px">
+      <div class="hero">
+        <p class="kick" style="margin:0 0 10px"><i></i>YOUZHOU QUEST · 重庆酉阳</p>
+        <h1><span class="ln"><span>酉州</span></span><span class="ln"><span><i>寻遗</i></span></span></h1>
+        <p class="lede">南门领包，乘车跨到北门，五道密题解开宝盒，两处吃食集章收尾。</p>
+        <div class="hero-stats">
+          <div><b>08</b><span>点位 / STOPS</span></div>
+          <div><b>05</b><span>密题 / PUZZLES</span></div>
+          <div><b>1.2</b><span>公里 / WALK</span></div>
+        </div>
+        <div class="seal">酉州<br>寻遗<small>08 SEALS</small></div>
+      </div>
+      <div class="band" style="margin:14px -16px 14px">
         <canvas id="weave"></canvas>
       </div>
       <div class="hero-prog">
@@ -544,21 +587,21 @@ const CFG={
 /* 8 个点位（导航与碎片） */
 const SPOTS=[
  {id:1,face:"04",name:"西兰卡普展销馆",sub:"密码点位 1",motif:"太阳纹",stage:1,kind:"key",lat:28.866250,lng:108.763480,
-  desc:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰，也有包袋、挂画、首饰。"},
+  task:"向店员问一句：传统被面和现在的文创，纹样是怎么变的？",desc:"西兰卡普是土家族传统织锦，土家语意为「花铺盖」，2006 年列入首批国家级非遗。展销馆里既有被面、服饰，也有包袋、挂画、首饰。"},
  {id:2,face:"05",name:"西兰卡普手工工作坊",sub:"打卡点",motif:"四十八勾",stage:0,kind:"check",lat:28.865750,lng:108.763520,
-  desc:"坊内有大型织机与传统老织机。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭传承人心中纹样逐排织就。"},
+  task:"看织机，数一数经线分成几组，记下挑花的走向。",desc:"坊内有大型织机与传统老织机。西兰卡普以通经断纬为核心，挑花讲究隔三挑五，全凭传承人心中纹样逐排织就。"},
  {id:3,face:"12",name:"酉州非遗馆",sub:"密码点位 2",motif:"凤凰纹",stage:2,kind:"key",lat:28.865150,lng:108.763540,
-  desc:"馆藏明清至民国时期的西兰卡普与苗绣老绣片，并用图解呈现织造工序。本关的凤凰纹与第 8 道工序都在这里。"},
+  task:"找到「凤凰」纹样布料，记下上面的数字。",desc:"馆藏明清至民国时期的西兰卡普与苗绣老绣片，并用图解呈现织造工序。本关的凤凰纹与第 8 道工序都在这里。"},
  {id:4,face:"28",name:"酉州文学馆",sub:"密码点位 3",motif:"云纹",stage:3,kind:"key",lat:28.863750,lng:108.763650,
-  desc:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居。馆藏地方志记录古城建制沿革与族群脉络。"},
+  task:"翻《酉州志》，找到土家英雄的名字。",desc:"酉州地处渝东南武陵山区，土家族先民多次迁徙在此定居。馆藏地方志记录古城建制沿革与族群脉络。"},
  {id:5,face:"26",name:"苗绣工作坊",sub:"密码点位 4",motif:"蝴蝶纹",stage:4,kind:"key",lat:28.861686,lng:108.763030,
-  desc:"苗绣 2006 年列入首批国家级非遗。酉阳苗绣融合渝湘黔边区苗族针法与土家族审美，纹样多取自苗族古歌。"},
+  task:"新图与旧图逐处对照，找出那一处不同。",desc:"苗绣 2006 年列入首批国家级非遗。酉阳苗绣融合渝湘黔边区苗族针法与土家族审美，纹样多取自苗族古歌。"},
  {id:6,face:"20",name:"摆手堂",sub:"密码点位 5",motif:"回纹",stage:5,kind:"key",lat:28.860350,lng:108.764500,
-  desc:"土家族摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎。"},
+  task:"看动作分解图，把四个动作排好序。",desc:"土家族摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎。"},
  {id:7,face:"16",name:"民族融合壁画区",sub:"打卡点",motif:"花纹",stage:0,kind:"check",lat:28.858750,lng:108.765120,
-  desc:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉到当代非遗保护。"},
+  task:"在壁画时间轴上，找出最早的那个事件。",desc:"酉州自古为苗、土家、汉三族杂居之地。壁画以时间为轴，从先民迁徙入酉到当代非遗保护。"},
  {id:8,face:"09",name:"土家美食打卡区",sub:"打卡点",motif:"水纹",stage:0,kind:"check",lat:28.858050,lng:108.765330,
-  desc:"土家饮食顺应山地环境。油茶汤驱寒饱腹，是土家人的早餐；八大碗承载节庆待客；苕粉、烧饼伴随日常劳作。"}
+  task:"拍一张招牌或灶台，记下食物的名字。",desc:"土家饮食顺应山地环境。油茶汤驱寒饱腹，是土家人的早餐；八大碗承载节庆待客；苕粉、烧饼伴随日常劳作。"}
 ];
 
 /* 五关 */
@@ -715,35 +758,49 @@ const navTmap=s=>`https://apis.map.qq.com/uri/v1/marker?marker=coord:${s.lat},${
 function openSpot(id){
   const s=SPOTS.find(x=>x.id===id); if(!s) return;
   const lv=LEVELS.find(l=>l.spot===id);
+  const done=lv?S.done.includes(lv.id):S.arrived.includes(s.id);
   const wrap=document.createElement("div");
   wrap.className="sheetbox";
-  wrap.innerHTML=`<div class="sheet">
-    <button class="close" data-x>✕</button>
-    <div class="spotimg"><span class="tag">展陈位 ${pad(s.id)}</span><img src="assets/photos/${s.face}.webp" alt="${s.name}现场照" loading="lazy"></div>
-    <div class="pn">POINT ${pad(s.id)} / 08</div>
+  wrap.innerHTML=`<div class="sheet full">
+    <div class="spothero">
+      <img src="assets/photos/${s.face}.webp" alt="${s.name}现场照" loading="lazy">
+      <span class="tag">展陈位 ${pad(s.id)}</span>
+      <button class="close" data-x>✕</button>
+    </div>
+    <div class="pn">POINT ${pad(s.id)} / 08 · ${s.kind==="key"?"密码点位":"可选打卡"}</div>
     <h3>${s.name}</h3>
     <p class="sub">${s.motif} · ${s.sub}</p>
     <p class="desc">${s.desc}</p>
-    <div class="photo-strip" id="spotPhotos"><p class="empty">正在读取现场照片…</p></div>
+
+    <div class="taskbox">
+      <b>打卡任务</b>
+      <p>${s.task||"到现场看一眼，拍一张照。"}</p>
+    </div>
+
+    <div class="sect-h" style="margin:16px 0 8px"><h2 style="font-size:15px">现场照片</h2><span class="kick">PHOTOS</span></div>
+    <div class="photo-strip" id="spotPhotos"><p class="empty">读取中…</p></div>
+
     <div class="acts">
       <a class="btn notch" href="${navAmap(s)}" target="_blank" rel="noopener">高德导航</a>
       <a class="btn ghost notch" href="${navTmap(s)}" target="_blank" rel="noopener">腾讯导航</a>
     </div>
     <div class="acts">
       <button class="btn ghost notch" data-photo>拍照 / 传照片</button>
-      ${lv?`<button class="btn notch" data-task>去第 ${lv.id} 关</button>`:`<button class="btn notch" data-check>${S.arrived.includes(s.id)?"已打卡":"到此打卡"}</button>`}
+      ${lv?`<button class="btn notch" data-task>去第 ${lv.id} 关</button>`:`<button class="btn notch" data-check>${done?"已打卡":"到此打卡"}</button>`}
     </div>
   </div>`;
   document.body.appendChild(wrap);
   wrap.onclick=e=>{ if(e.target===wrap) wrap.remove(); };
   wrap.querySelector("[data-x]").onclick=()=>wrap.remove();
-  wrap.querySelector("[data-photo]").onclick=()=>pickPhoto(id); loadSpotPhotos(id, wrap.querySelector("#spotPhotos"));
+  wrap.querySelector("[data-photo]").onclick=()=>pickPhoto(id);
+  loadSpotPhotos(id, wrap.querySelector("#spotPhotos"));
   const taskBtn=wrap.querySelector("[data-task]");
   if(taskBtn) taskBtn.onclick=()=>{ wrap.remove(); go("task"); setTimeout(()=>{const el=$("#lv-"+lv.id); if(el) el.scrollIntoView({block:"center"});},140); };
   const checkBtn=wrap.querySelector("[data-check]");
   if(checkBtn) checkBtn.onclick=()=>{
     if(!S.arrived.includes(s.id)){ S.arrived.push(s.id); save(); }
     toast(`${s.name} · 已打卡`); wrap.remove(); renderMapPage(); renderTasks(); renderHome();
+    stampAnim({id:s.id});
   };
 }
 
