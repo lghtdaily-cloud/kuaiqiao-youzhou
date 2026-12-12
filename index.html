@@ -124,6 +124,9 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
   display:grid;place-content:center;justify-items:center;gap:1px;
   font:500 13px/1.05 var(--sans);letter-spacing:.06em;transform:rotate(-4deg);
 }
+.hero .seal{transform-style:preserve-3d}
+@keyframes sealFlip{from{transform:rotate(-4deg) rotateY(0)}to{transform:rotate(-4deg) rotateY(360deg)}}
+.hero .seal.flip{animation:sealFlip 1s var(--step18)}
 .hero .seal small{font:400 6.5px/1 var(--mono);letter-spacing:.12em;opacity:.86;margin-top:2px}
 .hero .kick i{width:6px;height:6px;background:var(--red);display:inline-block;margin-right:7px}
 
@@ -159,6 +162,8 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .lv .st{flex:none;font:500 9px/1 var(--mono);letter-spacing:.08em;color:var(--ink2);padding-top:4px}
 .lv.done .st{color:var(--red)}
 .lv.lock{opacity:.55}
+.lv.active{background:var(--yellow)}
+.lv.active .bd b{color:var(--ink)}
 
 /* 地图 */
 .mapbox{position:relative;background:var(--card);box-shadow:0 0 0 1px var(--ink);padding:14px 10px 10px;overflow:hidden}
@@ -236,12 +241,12 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
   transition:.2s var(--step);
 }
 .chip.on{background:var(--ink);color:var(--paper)}
-.mapbox2{position:relative;height:56vh;min-height:340px;box-shadow:0 0 0 1px var(--ink);overflow-y:auto;overflow-x:hidden;background:var(--paper2);scrollbar-width:none;-ms-overflow-style:none}
-.mapbox2::-webkit-scrollbar{display:none}
-.mapinner{position:relative;line-height:0}
-.mapbox2 .mapbg{width:100%;height:auto;display:block;filter:saturate(.9) contrast(1.03) brightness(1.02)}
-.mapsvg{position:absolute;inset:0}
-.mapsvg svg{display:block;width:100%;height:100%}
+.mapbox2{
+  position:relative;box-shadow:0 0 0 1px var(--ink);background:var(--paper);
+  background-image:radial-gradient(rgba(10,10,10,.10) .9px,transparent .9px);background-size:26px 26px;
+  line-height:0;
+}
+.mapsvg svg{display:block;width:100%;height:auto}
 .map-note{
   position:sticky;left:10px;bottom:10px;display:inline-block;background:rgba(255,255,255,.94);
   font:400 7.5px/1.6 var(--mono);letter-spacing:.06em;color:var(--ink2);
@@ -262,13 +267,15 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 .st.dim{opacity:.28}
 .st .ring{fill:none;stroke:var(--red);stroke-width:1.5;opacity:0;transition:opacity .3s}
 .st.active .ring{opacity:.6}
+.st .lbl{transition:transform .3s var(--step)}
+.st.active .lbl{transform:translateX(4px)}
 .st .lbl text{
   font:500 19px var(--sans);fill:var(--ink);pointer-events:none;
   paint-order:stroke fill;stroke:#fff;stroke-width:5px;stroke-linejoin:round;stroke-linecap:round;
 }
 .st .lbl .sub{font:400 12px var(--mono);fill:#333;letter-spacing:.04em;stroke-width:2.5px}
 .st .lead{stroke:rgba(255,255,255,.85);stroke-width:1.5}
-.compass{font-family:var(--mono);font-size:7.5px;letter-spacing:.12em;fill:#fff;paint-order:stroke fill;stroke:rgba(0,0,0,.5);stroke-width:3px}
+.compass{font-family:var(--mono);font-size:12px;letter-spacing:.1em;fill:var(--ink2)}
 
 .route-panel{border:1px solid var(--ink);border-top:0;background:var(--paper)}
 .route-top{padding:14px 14px 12px;border-bottom:1px solid var(--ink)}
@@ -501,10 +508,8 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
         <button class="chip" data-filter="dance">歌舞</button>
         <button class="chip" data-filter="food">土家味道</button>
       </div>
-      <div class="mapbox2"><div class="mapinner">
-        <img class="mapbg" src="assets/map/youzhou-sat.jpg" alt="酉州古城卫星底图">
+      <div class="mapbox2">
         <div class="mapsvg" id="mapSvg"></div>
-        </div>
         <div class="map-note"><b>GCJ-02</b> · 等距投影 · 上为北<br>主街约 1.2 KM，8 个点位</div>
       </div>
       <aside class="route-panel">
@@ -685,28 +690,28 @@ const LEVELS=[
   q:"传统被面在今天最常变成什么？",opts:["手提包、钱包","装饰挂画","首饰、书签"],a:1,
   hint:"想想展厅墙上挂着的、比被面小一圈的东西。",
   reward:"道具卡 c（模块解谜）",codeIdx:null},
- {id:2,spot:2,motif:"凤凰纹",type:"谜语 + 连线",
+ {id:2,spot:3,motif:"凤凰纹",type:"谜语 + 连线",
   look:"道具卡 a 引出谜面，在展区找「凤凰」纹样布料。",
   intro:"谜面「百鸟之王，非龙非麟」指向凤凰纹。布上的数字 8 就是道具卡 b；按织布第 8 道工序「捡花」连线。",
   task:"找到凤凰纹布料，记下上面的数字，按第 8 道工序连线。",
   q:"织布第 8 道工序是？",opts:["捡花","牵经","上机"],a:0,
   hint:"馆内工序图从选料排到成品，数到第 8 个。",
   reward:"第二位密码 4",codeIdx:1},
- {id:3,spot:3,motif:"云纹",type:"藏头 + 查志",
+ {id:3,spot:4,motif:"云纹",type:"藏头 + 查志",
   look:"道具卡 d 是不同颜色的百合花，花瓣数各异。",
   intro:"按密题卡 3 的藏头规则填空，再到书院门前《酉州志》里查土家英雄。",
   task:"按「（）百合花瓣，（）取一内片，（）子的秘密」填三个字。",
   q:"《酉州志》里的土家英雄是？",opts:["白再香","冉土司","秦良玉"],a:0,
   hint:"藏头取每句第一个字，连起来是查书的方法。",
   reward:"第三位密码（待定）",codeIdx:2},
- {id:4,spot:4,motif:"蝴蝶纹",type:"找不同 + 拼图",
+ {id:4,spot:5,motif:"蝴蝶纹",type:"找不同 + 拼图",
   look:"道具卡 e/f 是新图，现场另有 g/h 旧图。",
   intro:"苗绣 2006 年列入首批国家级非遗。新图与旧图各有一处不同，选出正确的那处拼成另一幅图。",
   task:"把新图与旧图逐处对照，找出那一处不同。",
   q:"找不同要先看哪里？",opts:["纹样的边缘与针脚","整幅的尺寸","画框的颜色"],a:0,
   hint:"先比轮廓，再比针脚走向与配色。",
   reward:"第四位密码（待定）",codeIdx:3},
- {id:5,spot:5,motif:"回纹",type:"排序 + 指向",
+ {id:5,spot:6,motif:"回纹",type:"排序 + 指向",
   look:"道具卡 I 是摆手舞动作分解图。",
   intro:"土家族摆手舞 2006 年列入首批国家级非遗，动作多模仿播种、插秧、收割、狩猎。",
   task:"把动作按密题卡 5 正确排序，看各动作右手指向的相交点。",
@@ -801,52 +806,56 @@ $("#btnSafe2").onclick=()=>openSafe();
 
 /* ============ 地图 ============ */
 const reduceMotion=matchMedia("(prefers-reduced-motion:reduce)").matches;
-const MAP={n:28.8686,s:28.8558,w:108.7608,e:108.7678};
-const MAP_W=660, MAP_H=1378;
+const MAP={n:28.86630,s:28.85805,w:108.76290,e:108.76545};
+const MAP_W=660, MAP_H=680, PLOT={x0:172,x1:492,y0:64,y1:618};
 const MOB_TAG={1:"展销馆",2:"工作坊",3:"非遗馆",4:"文学馆",5:"苗绣坊",6:"摆手堂",7:"壁画区",8:"美食区"};
 const merc=lat=>Math.log(Math.tan(Math.PI/4+lat*Math.PI/360));
 function pinPos(lat,lng){
   const y1=merc(MAP.n),y2=merc(MAP.s);
-  return {x:(lng-MAP.w)/(MAP.e-MAP.w)*MAP_W, y:(y1-merc(lat))/(y1-y2)*MAP_H};
+  const u=(lng-MAP.w)/(MAP.e-MAP.w), v=(y1-merc(lat))/(y1-y2);
+  return {x:PLOT.x0+u*(PLOT.x1-PLOT.x0), y:PLOT.y0+v*(PLOT.y1-PLOT.y0)};
 }
 const spotDone=s=>s.stage>=1&&s.stage<=5?S.done.includes(s.stage):S.arrived.includes(s.id);
 let mapFilter="all", curMapId=null;
 
 function renderMapPage(){
   const pos=SPOTS.map(s=>{ const p=pinPos(s.lat,s.lng); return {s,x:p.x,y:p.y}; });
-  const GAP=44;
+  const GAP=58, MINY=52, MAXY=MAP_H-28;
   const sorted=pos.slice().sort((a,b)=>a.y-b.y);
   let prev=-1e9;
-  sorted.forEach(o=>{ o.ly=Math.max(o.y-10, prev+GAP); prev=o.ly; });
-  const over=sorted[sorted.length-1].ly-(MAP_H-30);
+  sorted.forEach(o=>{ o.ly=Math.max(o.y-7, prev+GAP, MINY); prev=o.ly; });
+  const over=sorted[sorted.length-1].ly-MAXY;
   if(over>0) sorted.forEach(o=>{ o.ly-=over; });
   for(let i=sorted.length-1;i>0;i--){ if(sorted[i].ly-sorted[i-1].ly<GAP) sorted[i-1].ly=sorted[i].ly-GAP; }
 
   const nodes=pos.map(({s,x,y,ly})=>{
     const done=spotDone(s), need=s.kind==="key"&&!done, act=curMapId===s.id;
     const cls=[done?"done":"",need?"need":"",act?"active":"",(mapFilter!=="all"&&s.cat!==mapFilter)?"dim":""].join(" ");
-    const needLead=Math.abs(ly-y)>8;
-    const lead=needLead?`<line class="lead" x1="${(x+20).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(x+24).toFixed(1)}" y2="${ly.toFixed(1)}"/>`:"";
+    const leftSide=x>342;
+    const lx=leftSide?x-26:x+26;
+    const anchor=leftSide?"end":"start";
+    const needLead=Math.abs(ly-y)>4;
+    const lead=needLead?`<line class="lead" x1="${(leftSide?x-19:x+19).toFixed(1)}" y1="${y.toFixed(1)}" x2="${(leftSide?lx+3:lx-3).toFixed(1)}" y2="${ly.toFixed(1)}"/>`:"";
     return `${lead}<g class="st ${cls}" data-spot="${s.id}">
-      <rect class="ring" x="${(x-24).toFixed(1)}" y="${(y-24).toFixed(1)}" width="48" height="48"/>
-      <rect class="box" x="${(x-19).toFixed(1)}" y="${(y-19).toFixed(1)}" width="38" height="38"/>
+      <rect class="ring" x="${(x-21).toFixed(1)}" y="${(y-21).toFixed(1)}" width="42" height="42"/>
+      <rect class="box" x="${(x-17).toFixed(1)}" y="${(y-17).toFixed(1)}" width="34" height="34"/>
       <text class="num" x="${x.toFixed(1)}" y="${(y+5.5).toFixed(1)}" text-anchor="middle">${pad(s.id)}</text>
-      <g class="lbl"><text x="${(x+26).toFixed(1)}" y="${(ly+7).toFixed(1)}">${MOB_TAG[s.id]}</text></g>
+      <g class="lbl"><text x="${lx.toFixed(1)}" y="${(ly+6).toFixed(1)}" text-anchor="${anchor}">${MOB_TAG[s.id]}</text></g>
     </g>`;
   }).join("");
 
   const d=SPOTS.map((s,i)=>{ const p=pinPos(s.lat,s.lng); return `${i?"L":"M"}${p.x.toFixed(1)},${p.y.toFixed(1)}`; }).join(" ");
 
-  $("#mapSvg").innerHTML=`<svg viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="none" role="img" aria-label="酉州古城八处点位">
+  $("#mapSvg").innerHTML=`<svg viewBox="0 0 ${MAP_W} ${MAP_H}" preserveAspectRatio="xMidYMid meet" role="img" aria-label="酉州古城八处点位">
     <path class="route-path${reduceMotion?"":" draw"}" d="${d}"/>
     ${nodes}
     <g transform="translate(${MAP_W-70},54)">
       <text class="compass" x="24" y="0" text-anchor="end">N</text>
-      <line x1="4" y1="6" x2="4" y2="34" stroke="#fff" stroke-width="1.5"/>
-      <path d="M4 4 L0 14 L8 14 Z" fill="#fff"/>
-      <line x1="4" y1="52" x2="30" y2="52" stroke="#fff" stroke-width="1.5"/>
-      <line x1="4" y1="48" x2="4" y2="56" stroke="#fff" stroke-width="1.5"/>
-      <line x1="30" y1="48" x2="30" y2="56" stroke="#fff" stroke-width="1.5"/>
+      <line x1="4" y1="6" x2="4" y2="34" stroke="#0A0A0A" stroke-width="2"/>
+      <path d="M4 4 L0 14 L8 14 Z" fill="#0A0A0A"/>
+      <line x1="4" y1="52" x2="30" y2="52" stroke="#0A0A0A" stroke-width="2"/>
+      <line x1="4" y1="48" x2="4" y2="56" stroke="#0A0A0A" stroke-width="2"/>
+      <line x1="30" y1="48" x2="30" y2="56" stroke="#0A0A0A" stroke-width="2"/>
       <text class="compass" x="4" y="70">0 — 200 M</text>
     </g>
     <text class="compass" x="${MAP_W-14}" y="${MAP_H-12}" text-anchor="end">SCHEMATIC · GCJ-02</text>
@@ -919,7 +928,7 @@ function openSpot(id){
   wrap.querySelector("[data-photo]").onclick=()=>pickPhoto(id);
   loadSpotPhotos(id, wrap.querySelector("#spotPhotos"));
   const taskBtn=wrap.querySelector("[data-task]");
-  if(taskBtn) taskBtn.onclick=()=>{ wrap.remove(); go("task"); setTimeout(()=>{const el=$("#lv-"+lv.id); if(el) el.scrollIntoView({block:"center"});},140); };
+  if(taskBtn) taskBtn.onclick=()=>{ activeLv=lv.id; wrap.remove(); go("task"); setTimeout(()=>{const el=$("#lv-"+lv.id); if(el) el.scrollIntoView({block:"center"});},140); };
   const checkBtn=wrap.querySelector("[data-check]");
   if(checkBtn) checkBtn.onclick=()=>{
     if(!S.arrived.includes(s.id)){ S.arrived.push(s.id); save(); }
@@ -929,13 +938,13 @@ function openSpot(id){
 }
 
 /* ============ 任务 ============ */
+let activeLv=null;
 function renderTasks(){
   const st=stageOf();
   $("#lvList").innerHTML=LEVELS.map(l=>{
     const done=S.done.includes(l.id);
-    const unlocked=l.id===1||S.done.includes(l.id-1);
-    const cls=done?"done":(unlocked?"":"lock");
-    const status=done?"已完成":unlocked?(l.id===st?"进行中":"未开始"):"未解锁";
+    const cls=[done?"done":"", activeLv===l.id?"active":""].join(" ");
+    const status=done?"已完成":(l.id===st?"进行中":"未开始");
     return `<button class="lv ${cls}" id="lv-${l.id}" data-lv="${l.id}">
       <span class="no">${pad(l.id)}</span>
       <span class="bd"><b>${l.name||SPOTS.find(s=>s.id===l.spot).name}</b>
@@ -945,9 +954,8 @@ function renderTasks(){
   }).join("");
   $$("#lvList .lv").forEach(b=>b.onclick=()=>{
     const id=Number(b.dataset.lv); const l=LEVELS.find(x=>x.id===id);
-    const unlocked=id===1||S.done.includes(id-1);
-    if(!unlocked){ toast("先完成上一关"); return; }
-    openLevel(l);
+    activeLv=id; renderTasks();
+    setTimeout(()=>openLevel(l),120);
   });
   $("#stampList").innerHTML=CHECKPOINTS.map(c=>{
     const got=S.arrived.includes(c.spot);
@@ -1424,6 +1432,8 @@ function boot(){
 }
 boot();
 setTimeout(()=>drawWeaveTo($("#weave")),80);
+const sealEl=$(".hero .seal");
+if(sealEl&&!reduceMotion){ setInterval(()=>{ sealEl.classList.add("flip"); setTimeout(()=>sealEl.classList.remove("flip"),1050); },9000); }
 window.addEventListener("resize",()=>{ if(tab==="map") renderMapPage(); });
 })();
 </script>
