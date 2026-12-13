@@ -473,7 +473,7 @@ function buildTerrain(){
       if ((lot % 19) === 0) continue;                    // 空地块
       const dens = 0.62 - Math.abs(d) / 420;
       if (rnd() > dens) continue;
-      dot(p.x + (rnd() - .5) * 3, p.y + (rnd() - .5) * 3, 0.95 + rnd() * 1.15, 0.28 + rnd() * 0.34);
+      dot(p.x + (rnd() - .5) * 3, p.y + (rnd() - .5) * 3, 1.05 + rnd() * 1.2, 0.32 + rnd() * 0.36);
     }
   }
 
