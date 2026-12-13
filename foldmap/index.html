@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>酉州古城 · 折叠地图</title>
+<style>
+:root{
+  --bg:#111111;
+  --card:#262626;
+  --card-back:#2f2f2f;
+  --paper-edge:rgba(255,255,255,.06);
+  --ink:#F5F5F5;
+  --muted:#8A8A8A;
+  --line:#D9D9D9;
+  --w:560px;
+  --step:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0;background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue","PingFang SC","Microsoft YaHei",sans-serif;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100svh;padding:32px 16px 28px;overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* 背景微光，避免纯黑死板 */
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:
+    radial-gradient(720px 460px at 50% 38%,rgba(255,255,255,.045),transparent 70%),
+    radial-gradient(900px 600px at 50% 110%,rgba(255,255,255,.025),transparent 70%);
+}
+
+.stage{
+  position:relative;z-index:2;display:flex;flex-direction:column;align-items:center;
+  width:100%;max-width:640px;
+}
+
+/* 折起按钮 */
+.foldchip{
+  position:absolute;right:0;top:-34px;
+  display:inline-flex;align-items:center;gap:6px;
+  height:22px;padding:0 9px;border-radius:6px;cursor:pointer;
+  background:#1F1F1F;border:1px solid rgba(255,255,255,.08);
+  color:#BDBDBD;font-size:9px;letter-spacing:.06em;
+  opacity:0;transform:translateY(4px);pointer-events:none;
+  transition:opacity .25s var(--step),transform .25s var(--step),background .2s;
+}
+.stage.open .foldchip{opacity:1;transform:none;pointer-events:auto}
+.foldchip:hover{background:#2A2A2A;color:#F0F0F0}
+.foldchip svg{width:9px;height:9px;display:block}
+.foldchip .ic{stroke:currentColor;fill:none;stroke-width:1.4}
+
+/* 卡片外壳：从 160 长到 --w，overflow 裁出折叠效果 */
+.shell{
+  position:relative;width:160px;height:160px;overflow:hidden;cursor:pointer;
+  perspective:1200px;
+  border-radius:4px;
+  box-shadow:0 20px 40px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.4);
+  transition:width .44s var(--step),height .44s var(--step);
+  -webkit-tap-highlight-color:transparent;
+}
+.stage.open .shell{width:var(--w);height:calc(var(--w) * .6625);cursor:default}
+
+.paper{
+  position:absolute;left:50%;top:50%;perspective:1000px;transform-style:preserve-3d;
+width:var(--w);height:calc(var(--w) * .6625);
+  transform:translate(-50%,-50%);
+  background-color:var(--card);
+  background-image:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.022) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 4px);
+  overflow:hidden;
+}
+.paper::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.05),transparent 60%),
+    linear-gradient(180deg,rgba(0,0,0,.16),transparent 22%,transparent 78%,rgba(0,0,0,.22));
+}
+/* 织物颗粒 */
+.paper::before{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/><feColorMatrix type='saturate' values='0'/></filter><rect width='120' height='120' filter='url(%23n)' opacity='.35'/></svg>");
+}
+
+/* 地图内容 */
+.mapcontent{position:absolute;inset:0;z-index:1;opacity:0;transition:opacity .3s ease .06s}
+.stage.open .mapcontent{opacity:1;transition-delay:.24s}
+.terrain{position:absolute;inset:0;width:100%;height:100%;display:block}
+.route{fill:none;stroke:#fff;stroke-width:1.25;stroke-dasharray:5 4;stroke-linecap:round;opacity:.92}
+.coast{fill:none;stroke:var(--line);stroke-width:1;opacity:.9}
+.street{fill:none;stroke:rgba(255,255,255,.10);stroke-width:1}
+.street.wide{stroke:rgba(255,255,255,.16);stroke-width:1.6}
+
+/* 点位 */
+.stops{position:absolute;inset:0}
+.stop{
+  position:absolute;transform:translate(-50%,-50%);
+  width:16px;height:16px;border-radius:50%;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+  outline:none;
+}
+.stop i{
+  display:block;width:5px;height:5px;border-radius:50%;background:#fff;
+  box-shadow:0 0 0 1px rgba(0,0,0,.85);
+  transition:transform .18s var(--step),box-shadow .18s;
+}
+.stop:hover i,.stop.on i{transform:scale(1.9);box-shadow:0 0 0 1px rgba(0,0,0,.9),0 0 0 5px rgba(255,255,255,.09)}
+.stop-label{
+  position:absolute;white-space:nowrap;
+  font-size:9.5px;letter-spacing:.01em;color:#E8E8E8;pointer-events:none;
+  text-shadow:0 1px 3px rgba(0,0,0,.85),0 0 6px rgba(0,0,0,.6);
+}
+.stop-label .num{color:#9A9A9A;margin-right:4px;font-variant-numeric:tabular-nums}
+.lab-end{transform:translate(-100%,-50%);text-align:right}
+.lab-start{transform:translate(0,-50%)}
+
+/* 主点位 */
+.pin{position:absolute;transform:translate(-50%,-100%);width:22px;height:26px;pointer-events:none}
+.pin svg{display:block;filter:drop-shadow(0 3px 6px rgba(0,0,0,.55))}
+
+/* 图例 */
+.legend{
+  position:absolute;left:22px;bottom:16px;pointer-events:none;
+  color:#F5F5F5;z-index:2;
+}
+.legend::before{
+  content:"";position:absolute;left:-18px;right:-26px;top:-16px;bottom:-10px;z-index:-1;
+  background:radial-gradient(ellipse at 34% 62%,rgba(38,38,38,.96),rgba(38,38,38,.62) 58%,rgba(38,38,38,0) 78%);
+}
+.legend .t{font-size:12px;font-weight:500;letter-spacing:.02em}
+.legend .c{font-size:8px;color:var(--muted);margin-top:2px;letter-spacing:.04em}
+.scale{margin-top:9px;display:block}
+.scale .bar{width:64px;height:5px;border-left:1px solid #9A9A9A;border-right:1px solid #9A9A9A;border-bottom:1px solid #9A9A9A;position:relative}
+.scale .bar::before{content:"";position:absolute;left:32px;top:0;bottom:0;border-left:1px solid #9A9A9A}
+.scale .lb{display:flex;justify-content:space-between;width:64px;margin-top:3px;font-size:7.5px;color:#9E9E9E;letter-spacing:.04em}
+
+/* 指北针 */
+.compass{position:absolute;right:20px;top:16px;display:flex;flex-direction:column;align-items:center;gap:2px;color:#B9B9B9;pointer-events:none}
+.compass svg{width:15px;height:23px;display:block}
+.compass span{font-size:8px;letter-spacing:.14em;color:#8A8A8A}
+
+/* 折痕高光 */
+.crease{
+  position:absolute;inset:-20%;pointer-events:none;opacity:0;
+  background:linear-gradient(114deg,transparent 44%,rgba(255,255,255,.075) 49%,rgba(255,255,255,.02) 51%,transparent 56%);
+}
+.stage.open .crease{animation:sweep .62s .5s var(--step)}
+@keyframes sweep{
+  0%{opacity:0;transform:translateX(-38%)}
+  25%{opacity:1}
+  100%{opacity:0;transform:translateX(38%)}
+}
+
+/* 折叠面板 */
+.panel{
+  position:absolute;background-color:var(--card);backface-visibility:visible;transition:opacity .18s linear;
+  background-image:
+    repeating-linear-gradient(0deg,rgba(255,255,255,.02) 0 1px,transparent 1px 3px),
+    repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 4px);
+  backface-visibility:hidden;pointer-events:none;will-change:transform;
+}
+.panel::after{content:"";position:absolute;inset:0;opacity:.55;transition:opacity .42s var(--step)}
+.panel.right::after{background:linear-gradient(90deg,rgba(0,0,0,.85),rgba(0,0,0,.25) 45%,rgba(0,0,0,.05))}
+.panel.bottom::after{background:linear-gradient(180deg,rgba(0,0,0,.8),rgba(0,0,0,.2) 50%,rgba(0,0,0,.05))}
+.panel.right{
+  right:0;top:0;width:50%;height:100%;transform-origin:left center;z-index:3;
+  transform:rotateY(0deg);transition:transform .5s var(--step),opacity .18s linear;
+  border-left:1px solid rgba(255,255,255,.05);
+}
+.panel.bottom{
+  left:0;top:50%;width:100%;height:50%;transform-origin:center top;z-index:3;
+  transform:rotateX(0deg);transition:transform .46s var(--step),opacity .18s linear;
+  border-top:1px solid rgba(255,255,255,.05);
+}
+.stage.open .panel.right{transform:rotateY(-92deg);transition-delay:.02s}
+.stage.open .panel.bottom{transform:rotateX(92deg);transition-delay:.1s}
+.stage.landed .panel{opacity:0;pointer-events:none}
+.stage.open .panel.right::after,.stage.open .panel.bottom::after{opacity:0}
+.stage:not(.open) .panel.right{transition-delay:0s}
+.stage:not(.open) .panel.bottom{transition-delay:.05s}
+
+/* 折好的正面 */
+.closedface{
+  position:absolute;z-index:5;left:50%;top:50%;width:160px;height:160px;transform:translate(-50%,-50%);
+  padding:14px 14px 12px;display:flex;flex-direction:column;justify-content:flex-end;
+  background-color:var(--card);
+  border:1px solid var(--paper-edge);border-radius:4px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04);
+  transition:opacity .28s ease,transform .38s var(--step);
+}
+.closedface::after{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(255,255,255,.05);
+}
+.stage.open .closedface{opacity:0;transform:translate(-50%,-50%) scale(.94);pointer-events:none}
+.closedface svg{position:absolute;left:12px;top:10px;width:calc(100% - 24px);height:86px;opacity:.92}
+.closedface .foldline{position:absolute;left:0;right:0;top:26%;height:1px;background:rgba(0,0,0,.35);box-shadow:0 1px 0 rgba(255,255,255,.035)}
+.closedface .ct{font-size:13px;font-weight:500;color:#F5F5F5;letter-spacing:.01em}
+.closedface .cs{font-size:8.5px;color:var(--muted);margin-top:3px;letter-spacing:.03em}
+
+/* 角翻起 */
+.corner{position:absolute;width:26px;height:26px;pointer-events:auto;transition:transform .3s var(--step)}
+.corner::before{
+  content:"";position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,.10),rgba(255,255,255,.02) 60%,transparent);
+  box-shadow:0 0 8px rgba(0,0,0,.35);
+}
+.corner.tl{left:0;top:0;transform-origin:left top}
+.corner.tr{right:0;top:0;transform-origin:right top}
+.corner.bl{left:0;bottom:0;transform-origin:left bottom}
+.corner.br{right:0;bottom:0;transform-origin:right bottom}
+.corner.tl::before{clip-path:polygon(0 0,100% 0,0 100%)}
+.corner.tr::before{clip-path:polygon(0 0,100% 0,100% 100%)}
+.corner.bl::before{clip-path:polygon(0 0,0 100%,100% 100%)}
+.corner.br::before{clip-path:polygon(100% 0,100% 100%,0 100%)}
+.corner:hover{transform:scale(1.35);filter:brightness(1.25)}
+.corner.tl:hover{transform:rotate(-6deg) scale(1.3)}
+.corner.tr:hover{transform:rotate(6deg) scale(1.3)}
+.corner.bl:hover{transform:rotate(6deg) scale(1.3)}
+.corner.br:hover{transform:rotate(-6deg) scale(1.3)}
+
+/* 提示文字 */
+.hint{
+  margin:14px 0 0;font-size:9px;color:#5C5C5C;letter-spacing:.04em;
+  transition:opacity .3s ease;
+}
+.stage.open .hint{opacity:0}
+
+/* 品牌脚注 */
+.brandfoot{
+  position:relative;z-index:2;margin-top:22px;font-size:9px;color:#4A4A4A;letter-spacing:.18em;
+  text-transform:uppercase;
+}
+
+/* 悬浮卡片 */
+.tip{
+  position:fixed;z-index:20;width:264px;padding:14px 16px;border-radius:10px;
+  background:rgba(42,42,42,.96);border:1px solid rgba(255,255,255,.06);
+  box-shadow:0 18px 40px rgba(0,0,0,.55);
+  opacity:0;transform:translateY(6px) scale(.985);pointer-events:none;
+  transition:opacity .18s ease,transform .18s var(--step);
+  backdrop-filter:blur(6px);
+}
+.tip.on{opacity:1;transform:none}
+.tip h3{margin:0;font-size:16px;font-weight:600;color:#F5F5F5;letter-spacing:.01em}
+.tip .meta{margin-top:4px;font-size:11.5px;color:#8C8C8C}
+.tip p{margin:10px 0 0;font-size:12.5px;line-height:1.65;color:#CFCFCF}
+.tip .no{position:absolute;right:14px;top:12px;font-size:8px;color:#6E6E6E;letter-spacing:.14em}
+
+@media (max-width:520px){
+  body{padding:20px 12px 20px}
+  .legend{left:14px;top:14px;bottom:auto}
+  .legend::before{left:-14px;right:-18px;top:-12px;bottom:-10px}
+  .stage{max-width:100%}
+  .closedface{width:160px;height:160px}
+  .legend{left:14px;bottom:12px}
+  .legend .t{font-size:11px}
+  .compass{right:14px;top:12px}
+  .tip{width:232px;padding:12px 14px}
+  .tip h3{font-size:15px}
+  .tip p{font-size:12px}
+  .foldchip{right:2px;top:-30px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<main class="stage" id="stage">
+  <button class="foldchip" id="foldChip" aria-label="折起地图">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path class="ic" d="M2 9l3-3 2 2 3-4"/><path class="ic" d="M2 9h8"/></svg>
+    折起
+  </button>
+
+  <div class="shell" id="shell" role="button" aria-label="展开酉州古城地图" tabindex="0">
+    <div class="paper" id="paper">
+      <div class="mapcontent">
+        <svg class="terrain" id="terrain" viewBox="0 0 1000 662" preserveAspectRatio="none" aria-hidden="true"></svg>
+
+        <div class="stops" id="stops"></div>
+
+        <div class="pin" id="pin" style="left:18%;top:72%">
+          <svg viewBox="0 0 22 26"><path d="M11 1c5 0 9 4 9 9 0 6.5-9 15-9 15S2 16.5 2 10c0-5 4-9 9-9z" fill="#fff"/><circle cx="11" cy="10" r="3.2" fill="#1b1b1b"/></svg>
+        </div>
+
+        <div class="legend">
+          <div class="t">酉州古城</div>
+          <div class="c">步行地图 · 1 : 5 000</div>
+          <div class="scale">
+            <div class="bar"></div>
+            <div class="lb"><span>0</span><span>200 m</span></div>
+          </div>
+        </div>
+
+        <div class="compass">
+          <svg viewBox="0 0 13 20"><path d="M6.5 0L9 12H4z" fill="#B9B9B9"/><path d="M6.5 20L4 12h5z" fill="none" stroke="#8A8A8A" stroke-width=".8"/></svg>
+          <span>N</span>
+        </div>
+
+        <div class="corner tl"></div><div class="corner tr"></div>
+        <div class="corner bl"></div><div class="corner br"></div>
+        <div class="crease"></div>
+      </div>
+
+      <div class="panel right"></div>
+      <div class="panel bottom"></div>
+
+      <div class="closedface">
+        <svg viewBox="0 0 128 92" aria-hidden="true">
+          <g fill="#fff" opacity=".62">
+            <circle cx="44" cy="20" r="1.3"/><circle cx="49" cy="17" r="1.5"/><circle cx="54" cy="20" r="1.2"/>
+            <circle cx="59" cy="18" r="1.1"/><circle cx="41" cy="25" r="1.4"/><circle cx="47" cy="24" r="1.6"/>
+            <circle cx="53" cy="26" r="1.3"/><circle cx="58" cy="24" r="1.5"/><circle cx="63" cy="22" r="1.1"/>
+            <circle cx="44" cy="30" r="1.5"/><circle cx="50" cy="31" r="1.3"/><circle cx="56" cy="31" r="1.4"/>
+            <circle cx="62" cy="29" r="1.2"/><circle cx="67" cy="27" r="1"/><circle cx="41" cy="35" r="1.2"/>
+            <circle cx="47" cy="36" r="1.5"/><circle cx="53" cy="37" r="1.2"/><circle cx="59" cy="35" r="1.4"/>
+            <circle cx="65" cy="34" r="1.1"/><circle cx="44" cy="41" r="1.3"/><circle cx="50" cy="42" r="1.2"/>
+            <circle cx="56" cy="42" r="1.4"/><circle cx="62" cy="40" r="1.2"/><circle cx="68" cy="38" r="1"/>
+            <circle cx="72" cy="32" r="1.1"/><circle cx="70" cy="43" r="1"/><circle cx="38" cy="30" r="1"/>
+            <circle cx="35" cy="40" r="1.2"/><circle cx="32" cy="48" r="1"/><circle cx="39" cy="50" r="1.3"/>
+            <circle cx="46" cy="49" r="1.1"/><circle cx="53" cy="49" r="1.2"/><circle cx="60" cy="47" r="1"/>
+            <circle cx="67" cy="46" r="1.1"/><circle cx="74" cy="42" r="1"/>
+          </g>
+          <path d="M28 56 L40 46 L52 50 L64 40 L76 52 L90 44" fill="none" stroke="#fff" stroke-width="1" stroke-dasharray="3.2 2.4" opacity=".85"/>
+          <path d="M24 14 C46 10 70 18 100 12" fill="none" stroke="#777" stroke-width=".9" opacity=".8"/>
+        </svg>
+        <div class="foldline"></div>
+        <div class="ct">酉州古城</div>
+        <div class="cs">步行地图 · 1 : 5 000</div>
+      </div>
+    </div>
+  </div>
+
+  <p class="hint" id="hint">点击地图展开</p>
+  <p class="brandfoot">跨桥 · 酉州寻遗</p>
+</main>
+
+<div class="tip" id="tip">
+  <span class="no" id="tipNo"></span>
+  <h3 id="tipTitle"></h3>
+  <div class="meta" id="tipMeta"></div>
+  <p id="tipBody"></p>
+</div>
+
+<script>
+/* ---------------- 数据 ---------------- */
+const MAIN = { ax: 145, ay: 552, bx: 812, by: 238 };
+const stopsRaw = [
+  { id:1, full:"西兰卡普展销馆", short:"展销馆", cat:"密码点位", dist:"起点", side:"down",
+    desc:"土家织锦「花铺盖」。被面、服饰、包袋、挂画都在这里，第一道密题也从这里开始。" },
+  { id:2, full:"西兰卡普手工工作坊", short:"工作坊", cat:"可选打卡", dist:"0.2 km", side:"up",
+    desc:"大型织机与传统老织机并排。挑花讲究隔三挑五，全凭心里的纹样一排排织出来。" },
+  { id:3, full:"酉州非遗馆", short:"非遗馆", cat:"密码点位", dist:"0.4 km", side:"down",
+    desc:"明清至民国的老绣片与织造工序图。凤凰纹上的数字，是打开宝盒的第二位密码。" },
+  { id:4, full:"酉州文学馆", short:"文学馆", cat:"密码点位", dist:"0.6 km", side:"up",
+    desc:"《酉州志》记着古城建制与族群脉络。藏头三字连起来，就是查书的方法。" },
+  { id:5, full:"苗绣工作坊", short:"苗绣坊", cat:"密码点位", dist:"0.8 km", side:"down",
+    desc:"苗绣 2006 年列入首批国家级非遗。新图与旧图各有一处不同，先比轮廓再比针脚。" },
+  { id:6, full:"摆手堂", short:"摆手堂", cat:"密码点位", dist:"1.0 km", side:"up",
+    desc:"摆手舞模仿播种、插秧、收割、狩猎。四个动作排好序，指向同一个相交点。" },
+  { id:7, full:"民族融合壁画区", short:"壁画区", cat:"可选打卡", dist:"1.1 km", side:"down",
+    desc:"苗、土家、汉三族杂居的时间轴。从先民迁徙入酉，一直画到今天的非遗保护。" },
+  { id:8, full:"土家美食打卡区", short:"美食区", cat:"可选打卡", dist:"1.2 km", side:"up",
+    desc:"油茶汤驱寒饱腹，八大碗待客，苕粉与烧饼跟着日常劳作走。终点在桃源广场兑奖。" }
+];
+/* 沿主街等距展开，标签上下交替 */
+const MAIN_DX = MAIN.bx - MAIN.ax, MAIN_DY = MAIN.by - MAIN.ay;
+const MAIN_LEN = Math.hypot(MAIN_DX, MAIN_DY);
+const MAIN_UX = MAIN_DX / MAIN_LEN, MAIN_UY = MAIN_DY / MAIN_LEN;
+const STOPS = stopsRaw.map((s, i) => {
+  const t = 34 + (i * (MAIN_LEN - 68)) / 7;
+  const wx = MAIN.ax + MAIN_UX * t;
+  const wy = MAIN.ay + MAIN_UY * t;
+  return Object.assign({}, s, {
+    x: +(wx / 1000 * 100).toFixed(2),
+    y: +(wy / 662 * 100).toFixed(2),
+    wx, wy,
+    name: "0" + s.id + " " + s.short
+  });
+});
+
+
+const NS = "http://www.w3.org/2000/svg";
+const $ = s => document.querySelector(s);
+
+/* 暂停渲染的小随机 */
+let seed = 20261213;
+const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+
+/* ---------------- 地形绘制 ---------------- */
+function buildTerrain(){
+  const svg = $("#terrain");
+  const W = 1000, H = 662;
+  const coastY = x => 118 + Math.sin(x / 170) * 14 + Math.sin(x / 63) * 5;
+
+  /* 水面 */
+  const water = [];
+  for (let x = 0; x <= W; x += 14) water.push([x, coastY(x)]);
+  const wp = document.createElementNS(NS, "path");
+  wp.setAttribute("d", `M0 0 H${W} V${coastY(W).toFixed(1)} ` +
+    water.slice().reverse().map(([x, y]) => `L${x.toFixed(1)} ${y.toFixed(1)}`).join(" ") + " Z");
+  wp.setAttribute("fill", "rgba(255,255,255,.014)");
+  svg.appendChild(wp);
+
+  const cp = document.createElementNS(NS, "path");
+  cp.setAttribute("class", "coast");
+  cp.setAttribute("d", water.map(([x, y], i) => (i ? "L" : "M") + x.toFixed(1) + " " + y.toFixed(1)).join(" "));
+  svg.appendChild(cp);
+
+  /* 码头栈桥 */
+  const pier = document.createElementNS(NS, "path");
+  pier.setAttribute("d", `M664 ${coastY(664).toFixed(1)} L668 66 M676 ${coastY(676).toFixed(1)} L680 66`);
+  pier.setAttribute("stroke", "rgba(255,255,255,.22)");
+  pier.setAttribute("stroke-width", "1");
+  pier.setAttribute("fill", "none");
+  svg.appendChild(pier);
+
+  const ux = MAIN_UX, uy = MAIN_UY, vx = -uy, vy = ux;
+  const toWorld = (t, d) => ({ x: MAIN.ax + ux * t + vx * d, y: MAIN.ay + uy * t + vy * d });
+
+  const lane = 84;
+
+  /* 街区底色：沿主街的条块，给点阵一个骨架 */
+  const blocks = document.createElementNS(NS, "g");
+  blocks.setAttribute("fill", "rgba(255,255,255,.022)");
+  blocks.setAttribute("stroke", "rgba(255,255,255,.055)");
+  blocks.setAttribute("stroke-width", ".8");
+  svg.appendChild(blocks);
+  const bandList = [[20, 88], [100, 186]];
+  for (let t0 = -4; t0 < MAIN_LEN; t0 += lane) {
+    const t1 = t0 + lane - 16;
+    [-1, 1].forEach(sign => {
+      bandList.forEach(([d0, d1]) => {
+        const pts = [
+          toWorld(t0, sign * d0), toWorld(t1, sign * d0),
+          toWorld(t1, sign * d1), toWorld(t0, sign * d1)
+        ];
+        const poly = document.createElementNS(NS, "path");
+        poly.setAttribute("d", "M" + pts.map(p => p.x.toFixed(1) + " " + p.y.toFixed(1)).join(" L") + " Z");
+        blocks.appendChild(poly);
+      });
+    });
+  }
+
+  /* 街区点阵 */
+  const dots = document.createElementNS(NS, "g");
+  dots.setAttribute("fill", "#fff");
+  svg.appendChild(dots);
+
+  const dot = (x, y, r, o) => {
+    if (x < 6 || x > W - 6 || y < coastY(x) + 8 || y > H - 6) return;
+    if (x < 258 && y > 548) return;
+    const c = document.createElementNS(NS, "circle");
+    c.setAttribute("cx", x.toFixed(1));
+    c.setAttribute("cy", y.toFixed(1));
+    c.setAttribute("r", r.toFixed(2));
+    c.setAttribute("opacity", o.toFixed(2));
+    dots.appendChild(c);
+  };
+
+  for (let t = -12; t <= MAIN_LEN + 12; t += 7) {
+    const inLane = ((t + 12) % lane) < 16;
+    for (let d = -196; d <= 196; d += 7) {
+      if (Math.abs(d) < 12) continue;                    // 主街
+      if (inLane) continue;                              // 横向巷子
+      const p = toWorld(t, d);
+      const lot = Math.floor((t + 200) / lane) * 17 + Math.floor((d + 200) / 46) * 7;
+      if ((lot % 19) === 0) continue;                    // 空地块
+      const dens = 0.62 - Math.abs(d) / 420;
+      if (rnd() > dens) continue;
+      dot(p.x + (rnd() - .5) * 3, p.y + (rnd() - .5) * 3, 0.95 + rnd() * 1.15, 0.28 + rnd() * 0.34);
+    }
+  }
+
+  /* 城外稀疏散点（田畴、坡地） */
+  for (let y = 150; y < H; y += 13) {
+    for (let x = 10; x < W; x += 13) {
+      const jx = x + (rnd() - .5) * 6, jy = y + (rnd() - .5) * 6;
+      if (jy < coastY(jx) + 14) continue;
+      let near = 1e9;
+      for (let t = 0; t <= MAIN_LEN; t += 40) {
+        const p = toWorld(t, 0);
+        const dd = Math.hypot(jx - p.x, jy - p.y);
+        if (dd < near) near = dd;
+      }
+      if (near < 210) continue;
+      if (rnd() > 0.16) continue;
+      dot(jx, jy, 0.7 + rnd() * 0.9, 0.12 + rnd() * 0.22);
+    }
+  }
+
+  /* 左下坡地等高线 */
+  const hill = document.createElementNS(NS, "g");
+  hill.setAttribute("fill", "none");
+  hill.setAttribute("stroke", "rgba(255,255,255,.10)");
+  hill.setAttribute("stroke-width", "1");
+  for (let i = 0; i < 3; i++) {
+    const e = document.createElementNS(NS, "ellipse");
+    e.setAttribute("cx", "170"); e.setAttribute("cy", "570");
+    e.setAttribute("rx", String(58 + i * 26)); e.setAttribute("ry", String(30 + i * 14));
+    hill.appendChild(e);
+  }
+  svg.appendChild(hill);
+
+  /* 街道：主街两条边线 + 巷子 */
+  const streets = document.createElementNS(NS, "g");
+  streets.setAttribute("class", "streets");
+  svg.appendChild(streets);
+
+  [-14, 14].forEach(off => {
+    const a = toWorld(-10, off), b = toWorld(MAIN_LEN + 10, off);
+    const p = document.createElementNS(NS, "path");
+    p.setAttribute("d", `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
+    p.setAttribute("class", "street wide");
+    streets.appendChild(p);
+  });
+
+  for (let t = 26; t < MAIN_LEN; t += lane) {
+    [1, -1].forEach(sign => {
+      const a = toWorld(t, sign * 14), b = toWorld(t, sign * 158);
+      const p = document.createElementNS(NS, "path");
+      p.setAttribute("d", `M${a.x.toFixed(1)} ${a.y.toFixed(1)} L${b.x.toFixed(1)} ${b.y.toFixed(1)}`);
+      p.setAttribute("class", "street");
+      streets.appendChild(p);
+    });
+  }
+
+  /* 水面与城墙注记 */
+  const notes = document.createElementNS(NS, "g");
+  notes.setAttribute("fill", "#6E6E6E");
+  notes.setAttribute("font-size", "10");
+  notes.setAttribute("letter-spacing", "6");
+  notes.setAttribute("font-family", "inherit");
+  const wl = document.createElementNS(NS, "text");
+  wl.setAttribute("x", "742"); wl.setAttribute("y", "62");
+  wl.textContent = "酉 水 河";
+  notes.appendChild(wl);
+  svg.appendChild(notes);
+
+  /* 城墙：沿城外的一圈虚线 */
+  const wallA = toWorld(-40, -186), wallB = toWorld(MAIN_LEN + 40, -186);
+  const wall = document.createElementNS(NS, "path");
+  wall.setAttribute("d", `M${wallA.x.toFixed(1)} ${wallA.y.toFixed(1)} L${wallB.x.toFixed(1)} ${wallB.y.toFixed(1)}`);
+  wall.setAttribute("stroke", "rgba(255,255,255,.14)");
+  wall.setAttribute("stroke-width", "1.4");
+  wall.setAttribute("stroke-dasharray", "2 5");
+  wall.setAttribute("fill", "none");
+  svg.appendChild(wall);
+
+  /* 桃源广场 */
+  const endP = toWorld(MAIN_LEN + 46, 0);
+  const plaza = document.createElementNS(NS, "circle");
+  plaza.setAttribute("cx", endP.x.toFixed(1)); plaza.setAttribute("cy", endP.y.toFixed(1));
+  plaza.setAttribute("r", "9");
+  plaza.setAttribute("fill", "none");
+  plaza.setAttribute("stroke", "rgba(255,255,255,.35)");
+  plaza.setAttribute("stroke-width", "1");
+  plaza.setAttribute("stroke-dasharray", "2 3");
+  svg.appendChild(plaza);
+
+  /* 虚线路线 */
+  const routeD = STOPS.map((s, i) => (i ? "L" : "M") + s.wx.toFixed(1) + " " + s.wy.toFixed(1)).join(" ");
+  const rp = document.createElementNS(NS, "path");
+  rp.setAttribute("d", routeD);
+  rp.setAttribute("class", "route");
+  svg.appendChild(rp);
+}
+
+/* ---------------- 点位与提示 ---------------- */
+function buildStops(){
+  const box = $("#stops");
+  STOPS.forEach(s => {
+    const el = document.createElement("button");
+    el.className = "stop " + s.side;
+    el.style.left = s.x + "%";
+    el.style.top = s.y + "%";
+    el.dataset.id = s.id;
+    el.setAttribute("aria-label", s.full);
+    el.innerHTML = "<i></i>";
+    box.appendChild(el);
+
+    const up = s.side === "up";
+    const off = 38;
+    const px = s.wx + (up ? off * MAIN_UY : -off * MAIN_UY) + (up ? -10 : 10) * MAIN_UX;
+    const py = s.wy + (up ? -off * MAIN_UX : off * MAIN_UX) + (up ? -10 : 10) * MAIN_UY;
+    const lab = document.createElement("span");
+    lab.className = "stop-label " + (up ? "lab-end" : "lab-start");
+    lab.style.left = (px / 1000 * 100).toFixed(2) + "%";
+    lab.style.top = (py / 662 * 100).toFixed(2) + "%";
+    lab.innerHTML = '<span class="num">0' + s.id + '</span>' + s.short;
+    box.appendChild(lab);
+  });
+
+  const tip = $("#tip");
+  let hideTimer = null;
+  let current = null;
+
+  function show(el, s){
+    clearTimeout(hideTimer);
+    current = el;
+    el.classList.add("on");
+    $("#tipNo").textContent = "0" + s.id + " / 08";
+    $("#tipTitle").textContent = s.full;
+    $("#tipMeta").textContent = s.cat + " · 距起点 " + s.dist;
+    $("#tipBody").textContent = s.desc;
+
+    const r = el.getBoundingClientRect();
+    const tw = window.innerWidth < 520 ? 232 : 264;
+    const th = 132;
+    let left = r.left + r.width / 2 - tw / 2;
+    left = Math.max(12, Math.min(left, window.innerWidth - tw - 12));
+    let top = r.top - th - 14;
+    if (top < 12) top = r.bottom + 14;
+    top = Math.max(12, Math.min(top, window.innerHeight - th - 12));
+
+    tip.style.left = left + "px";
+    tip.style.top = top + "px";
+    tip.classList.add("on");
+  }
+  function hide(){
+    hideTimer = setTimeout(() => {
+      tip.classList.remove("on");
+      if (current) current.classList.remove("on");
+      current = null;
+    }, 90);
+  }
+
+  box.querySelectorAll(".stop").forEach(el => {
+    const s = STOPS.find(v => v.id === Number(el.dataset.id));
+    el.addEventListener("mouseenter", () => { if (!isTouch) show(el, s); });
+    el.addEventListener("mouseleave", () => { if (!isTouch) hide(); });
+    el.addEventListener("focus", () => show(el, s));
+    el.addEventListener("blur", hide);
+    el.addEventListener("click", e => {
+      e.stopPropagation();
+      if (current === el) { hide(); }
+      else show(el, s);
+    });
+  });
+  tip.addEventListener("mouseenter", () => clearTimeout(hideTimer));
+  tip.addEventListener("mouseleave", hide);
+}
+
+const isTouch = matchMedia("(hover:none)").matches;
+
+/* ---------------- 折展 ---------------- */
+function setupFold(){
+  const stage = $("#stage"), shell = $("#shell"), chip = $("#foldChip"), hint = $("#hint");
+  const w = () => {
+    const max = 560, avail = Math.min(window.innerWidth - 32, 560);
+    return Math.max(280, Math.min(max, avail));
+  };
+  const setW = () => document.documentElement.style.setProperty("--w", w() + "px");
+  setW();
+  window.addEventListener("resize", () => { setW(); });
+
+  let landTimer = null;
+  function open(){
+    if (stage.classList.contains("open")) return;
+    stage.classList.add("open");
+    clearTimeout(landTimer);
+    landTimer = setTimeout(() => stage.classList.add("landed"), 560);
+    shell.setAttribute("aria-label", "折起酉州古城地图");
+    hint.textContent = "";
+  }
+  function close(){
+    if (!stage.classList.contains("open")) return;
+    clearTimeout(landTimer);
+    stage.classList.remove("landed");
+    requestAnimationFrame(() => stage.classList.remove("open"));
+    shell.setAttribute("aria-label", "展开酉州古城地图");
+    hint.textContent = "点击地图展开";
+    $("#tip").classList.remove("on");
+  }
+  shell.addEventListener("click", () => { if (!stage.classList.contains("open")) open(); });
+  shell.addEventListener("keydown", e => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      stage.classList.contains("open") ? close() : open();
+    }
+  });
+  chip.addEventListener("click", e => { e.stopPropagation(); close(); });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  document.addEventListener("click", e => {
+    if (!stage.contains(e.target) && !$("#tip").contains(e.target)) { /* 保留，不收起 */ }
+  });
+}
+
+/* ---------------- 启动 ---------------- */
+buildTerrain();
+buildStops();
+(function bindPin(){
+  const p = $("#pin");
+  const s = STOPS[0];
+  p.style.left = s.x + "%";
+  p.style.top = s.y + "%";
+})();
+setupFold();
+</script>
+</body>
+</html>
