@@ -484,50 +484,6 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;paddin
 <body>
 
 <!-- 登录 -->
-<div id="gate">
-  <div class="gwrap">
-    <h1 class="gtitle"><span class="l1">跨桥</span><span class="l2">酉州寻遗</span></h1>
-    <p class="gsub">YOUZHOU QUEST · 线上辅助工具</p>
-
-    <div class="gseg">
-      <button class="on" data-gm="ticket">票证激活</button>
-      <button data-gm="phone">手机号登录</button>
-    </div>
-
-    <div class="gpane on" id="gpane-ticket">
-      <div class="field">
-        <label>票证购买编码</label>
-        <input id="gateTicket" maxlength="14" placeholder="YZ-0000-0000" autocomplete="off">
-      </div>
-      <div class="field">
-        <label>你的称呼（终点签名用）</label>
-        <input id="gateName" maxlength="10" placeholder="怎么称呼你">
-      </div>
-      <p class="err" id="gateErr"></p>
-      <button class="btn notch gbtn" id="gateGo">激活并开始</button>
-    </div>
-
-    <div class="gpane" id="gpane-phone">
-      <div class="field">
-        <label>手机号</label>
-        <input id="gatePhone" inputmode="numeric" maxlength="11" placeholder="11 位手机号" autocomplete="tel">
-      </div>
-      <div class="field">
-        <label>短信验证码</label>
-        <div class="grow2">
-          <input id="gateSms" inputmode="numeric" maxlength="6" placeholder="6 位验证码">
-          <button class="gcode" id="gateCodeBtn">获取验证码</button>
-        </div>
-      </div>
-      <p class="err" id="gatePhoneErr"></p>
-      <button class="btn notch gbtn" id="gatePhoneGo">手机号登录</button>
-    </div>
-
-    <button class="ghostbtn" id="gateGuest">先看看玩法（游客模式）</button>
-    <p class="hint" id="gateHint">编码在材料包内页。激活后进度存在这台手机上，换手机需重新输入编码。</p>
-  </div>
-</div>
-
 <div id="app">
   <header class="topbar">
     <div class="brand"><b>酉州寻遗</b><span>YOUZHOU QUEST</span></div>
@@ -872,71 +828,22 @@ function go(t){
 $$(".tabbar button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 $("#btnMe").onclick=()=>go("me");
 
-/* ============ 激活 ============ */
-$("#gateGo").onclick=()=>{
-  const t=$("#gateTicket").value.trim().toUpperCase();
-  const n=$("#gateName").value.trim();
-  if(!CFG.ticketRe.test(t)){ $("#gateErr").textContent="编码格式不对，应为 YZ-0000-0000"; return; }
-  if(!n){ $("#gateErr").textContent="写个称呼，终点签名用"; return; }
-  S.ticket=t; S.name=n; S.guest=false;
-  S.pid=S.pid||("Q"+Math.random().toString(36).slice(2,7).toUpperCase());
-  S.at=S.at||new Date().toISOString();
-  save(); enter();
-};
-$("#gateGuest").onclick=()=>{
-  S.guest=true; S.name=S.name||"游客"; save(); enter();
-};
-
-/* 登录方式切换 */
-const HINT_TICKET="编码在材料包内页。激活后进度存在这台手机上，换手机需重新输入编码。";
-const HINT_PHONE="演示环境：验证码由本机生成，不发短信；登录后进度仍存在这台手机上。";
-$$("#gate .gseg button").forEach(b=>b.onclick=()=>{
-  $$("#gate .gseg button").forEach(x=>x.classList.toggle("on",x===b));
-  $$("#gate .gpane").forEach(p=>p.classList.toggle("on",p.id==="gpane-"+b.dataset.gm));
-  $("#gateHint").textContent=b.dataset.gm==="phone"?HINT_PHONE:HINT_TICKET;
-});
+/* ============ 直接进入（无登录） ============ */
 const maskPhone=p=>p?p.replace(/^(\d{3})\d{4}(\d{4})$/,"$1 **** $2"):"";
-const phoneVal=()=>($("#gatePhone").value||"").replace(/\D/g,"");
-let smsCode="",smsAt=0,smsTimer=null;
-$("#gateCodeBtn").onclick=()=>{
-  const p=phoneVal();
-  if(!/^1[3-9]\d{9}$/.test(p)){ $("#gatePhoneErr").textContent="手机号填 11 位"; return; }
-  $("#gatePhoneErr").textContent="";
-  smsCode=String(Math.floor(100000+Math.random()*900000));
-  smsAt=Date.now();
-  toast(`验证码 ${smsCode} · 本机生成`);
-  let left=60; const btn=$("#gateCodeBtn");
-  btn.disabled=true; btn.textContent=`${left}s 后重发`;
-  clearInterval(smsTimer);
-  smsTimer=setInterval(()=>{
-    left--;
-    if(left<=0){ clearInterval(smsTimer); btn.disabled=false; btn.textContent="获取验证码"; }
-    else btn.textContent=`${left}s 后重发`;
-  },1000);
-};
-$("#gatePhoneGo").onclick=()=>{
-  const p=phoneVal(), c=($("#gateSms").value||"").replace(/\D/g,"");
-  if(!/^1[3-9]\d{9}$/.test(p)){ $("#gatePhoneErr").textContent="手机号填 11 位"; return; }
-  if(!smsCode){ $("#gatePhoneErr").textContent="先点获取验证码"; return; }
-  if(Date.now()-smsAt>300000){ $("#gatePhoneErr").textContent="验证码过期，重新获取"; return; }
-  if(c!==smsCode){ $("#gatePhoneErr").textContent="验证码不对"; return; }
-  S.phone=p;
-  S.name=S.name||("寻遗人"+p.slice(-4));
+function ensureProfile(){
+  if(!S.name) S.name="寻遗人";
+  if(!S.pid) S.pid="Q"+Math.random().toString(36).slice(2,7).toUpperCase();
+  if(!S.at) S.at=new Date().toISOString();
   S.guest=false;
-  S.pid=S.pid||("Q"+Math.random().toString(36).slice(2,7).toUpperCase());
-  S.at=S.at||new Date().toISOString();
-  save(); enter();
-};
-function enter(){
-  $("#gate").classList.add("off");
-  go("home");
+  save();
 }
+function enter(){ go("home"); }
 
 /* ============ 首页 ============ */
 function renderHome(){
   const st=stageOf(), done=S.done.length;
   $("#homeTitle").textContent=S.guest?"游客浏览":(done>=5?"宝盒待开":done===0?"准备出发":`第 ${st} 站`);
-  $("#homeTicket").textContent=S.guest?"游客模式 · 进度不保存":(S.ticket||(S.phone?maskPhone(S.phone):"未激活"));
+  $("#homeTicket").textContent=S.guest?"游客模式 · 进度不保存":(S.ticket||(S.phone?maskPhone(S.phone):"本机进度 · 无需登录"));
   $("#homeStage").textContent=`STAGE ${Math.min(st,5)}/5`;
   $("#nDone").textContent=done;
   $("#nFrag").textContent=fragCount();
@@ -1049,7 +956,7 @@ $$(".st-legend .chip").forEach(c=>c.onclick=()=>{
   renderMapPage();
 });
 $("#resetProg").onclick=()=>{
-  if(!confirm("清空本机进度？票证需要重新输入。")) return;
+  if(!confirm("清空本机进度？称呼与关卡都会归零。")) return;
   localStorage.removeItem(KEY); S=blank(); curMapId=null; go("home"); $("#gate").classList.remove("off");
 };
 
@@ -1306,7 +1213,7 @@ function showFinish(){
     <div class="done-wrap">
       <div class="stampbig">完成<small style="font:400 8px/1 var(--mono);letter-spacing:.14em;margin-top:4px">NO.${String(Math.floor(Math.random()*900)+100)}</small></div>
       <h3>恭喜走完酉州</h3>
-      <p>${S.name||"玩家"} · ${S.ticket||maskPhone(S.phone)||"游客"}<br>${new Date().toLocaleDateString("zh-CN")} · 桃源广场</p>
+      <p>${S.name||"玩家"} · ${S.ticket||maskPhone(S.phone)||"本机玩家"}<br>${new Date().toLocaleDateString("zh-CN")} · 桃源广场</p>
     </div>
     <div class="band" style="margin:16px -20px 0"><canvas id="finWeave"></canvas><div class="band-meta"><span>XILANKAPU · PIXEL WEAVE</span><span>08 SEALS</span></div></div>
     <canvas id="finPixel" style="width:100%;height:66px;margin:10px 0 0"></canvas>
@@ -1320,9 +1227,9 @@ function showFinish(){
 /* ============ 我的 ============ */
 function renderMe(){
   $("#meName").textContent=S.name||"—";
-  $("#meTicket").textContent=S.guest?"游客模式":(S.ticket||(S.phone?maskPhone(S.phone):"—"));
+  $("#meTicket").textContent=S.guest?"游客模式":(S.ticket||(S.phone?maskPhone(S.phone):"本机进度"));
   const tl=$("#meTicket").previousElementSibling;
-  if(tl) tl.textContent=(S.ticket||S.guest)?"票证编码":"手机号";
+  if(tl) tl.textContent=(S.ticket||S.guest)?"票证编码":"记录方式";
   $("#mePid").textContent=S.pid||"—";
   $("#meAt").textContent=S.at?new Date(S.at).toLocaleString("zh-CN",{month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit"}):"—";
   $("#meDone").textContent=`${S.done.length} / 5`;
@@ -1331,8 +1238,8 @@ function renderMe(){
   $("#meSafe").textContent=S.safeOpen?"已开启":"未开启";
 }
 $("#btnReset").onclick=()=>{
-  if(!confirm("清空本机进度？票证需要重新输入。")) return;
-  localStorage.removeItem(KEY); S=blank(); go("home"); $("#gate").classList.remove("off");
+  if(!confirm("清空本机进度？称呼与关卡都会归零。")) return;
+  localStorage.removeItem(KEY); S=blank(); ensureProfile(); sync(); go("home");
 };
 $("#btnStaff").onclick=()=>openStaff();
 
@@ -1769,10 +1676,7 @@ load();
 if(window.SAT_SRC) $("#mapBg").src=window.SAT_SRC;
 refreshSess();
 initMarquee();
-function boot(){
-  if(S.ticket||S.guest||S.phone){ $("#gate").classList.add("off"); go("home"); }
-  else go("home");
-}
+function boot(){ go("home"); }
 boot();
 requestAnimationFrame(()=>{ initWeave(); drawPixelBand($("#pixFoot"),["YOUZHOU QUEST","08 STOPS / 1.2 KM"]); });
 window.addEventListener("orientationchange",()=>setTimeout(()=>{ WG.heights=[]; initWeave(); drawPixelBand($("#pixFoot"),["YOUZHOU QUEST","08 STOPS / 1.2 KM"]); },260));
