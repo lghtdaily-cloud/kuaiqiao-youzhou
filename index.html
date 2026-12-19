@@ -1,4 +1,22 @@
-<!DOCTYPE html><html lang="zh-CN" data-game="ac03c87df093cdb7"><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="data:,"><title>酉州寻遗 · 西兰卡普寻遗之旅</title><style>
+<!DOCTYPE html><html lang="zh-CN" data-game="ac03c87df093cdb7"><meta charset="UTF-8"><script>
+/* 早期拦截：模板条件错位偶尔把布尔值写进 img src，会导致手机端请求 /true 出现 404 与裂图。 */
+(function(){
+  function strip(node){
+    if(!node||node.nodeType!==1)return;
+    var imgs=node.tagName==='IMG'?[node]:(node.querySelectorAll?node.querySelectorAll('img'):[]);
+    for(var i=0;i<imgs.length;i++){var v=imgs[i].getAttribute('src');if(v==='true'||v==='false')imgs[i].removeAttribute('src');}
+  }
+  try{
+    new MutationObserver(function(ms){
+      for(var j=0;j<ms.length;j++){
+        var m=ms[j];
+        if(m.type==='attributes')strip(m.target);
+        else for(var k=0;k<m.addedNodes.length;k++)strip(m.addedNodes[k]);
+      }
+    }).observe(document.documentElement,{childList:true,subtree:true,attributes:true,attributeFilter:['src']});
+  }catch(_){}
+})();
+</script><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#ffffff"><link rel="icon" href="data:,"><title>酉州寻遗 · 西兰卡普寻遗之旅</title><style>
 /* 来自原像素站的纸白、墨黑、织锦红、西兰靛蓝和织线明黄。 */
 page{margin:0;background:#fff;color:#0a0a0a;font:16px/1.45 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
 view,text,button,image,scroll-view,canvas,movable-area,movable-view{box-sizing:border-box}
@@ -2466,6 +2484,7 @@ function pics(id) {
 }
 Page({
   data: {
+    zoom:'', zoomList:[], zoomIndex:0, scale:1,
     drawing:false,ready:false, overlay:'', mode:'sat', screen:'map', fold:'closed', source:PATTERN_SOURCE, egg:EGG, COPY, eggOpen:0,
     bagTab:0, side:0, cardOrigin:'', storageError:false, introScene:0, introLeft:15,
     letters:letters.split(''), events, id:4, spot:SPOTS[0], stage:'basic', count:0, numCodes:0,
@@ -10982,9 +11001,13 @@ window.addEventListener('pageshow',e=>{if(e.persisted)page.onShow?.()})
     }catch(_){}
   }
   window.__kqFixQuizNext = fixQuizNext
+  /* 清理模板条件错位产生的 src="true"/"false" 空图片，避免手机端产生 404 请求与裂图。 */
+  function fixBadImg(){
+    try{ document.querySelectorAll('#app img[src="true"], #app img[src="false"]').forEach(el=>el.removeAttribute('src')) }catch(_){}
+  }
   const root = document.getElementById('app')
-  if (root) new MutationObserver(fixQuizNext).observe(root, {childList:true, subtree:true, attributes:true, characterData:true})
-  fixQuizNext()
+  if (root) new MutationObserver(()=>{fixQuizNext();fixBadImg()}).observe(root, {childList:true, subtree:true, attributes:true, characterData:true})
+  fixQuizNext(); fixBadImg()
 })()
 queueMicrotask(()=>window.mapBoot?.(page))
 
