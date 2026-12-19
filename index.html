@@ -959,7 +959,7 @@ module.exports={url,page,launch,copy}
 "play":function(module,require){
 const movie=require('../utils/movie')
 const {SPOTS}=require('../utils/data')
-const folder='/paper/pictures/'
+const folder='paper/pictures/'
 const src=f=>folder+f+'.jpg'
 const pad=n=>'0'+n
 const book=SPOTS.map(s=>({id:s.id,title:s.short,full:s.name,n:pad(s.id),url:src(pad(s.id)),prop:[3,4,6].includes(s.id)?src('prop'+pad(s.id)):''}))
@@ -1171,7 +1171,7 @@ const CODE_MAP = [
   "digit": 2,
   "spot": 3,
   "name": "酉阳非遗馆",
-  "how": "任务3 · 「艹」之下「化」在表格中连线，形状为 2"
+  "how": "任务3 · 「艹」下面的部件在表格中连线，形状为 2"
  },
  {
   "digit": 3,
@@ -1314,47 +1314,47 @@ const SPOTS = [
   "tiers": [
    {
     "key": "basic",
-    "guide": "先找凤穿牡丹。取字时看本关给出的两个字，只读最后一个。",
+    "guide": "先到馆里找到绣着「百鸟之王」的织锦实物；它身旁藏着一条线索，顺着线索到展板上找到对应的工序，只读工序名的最后一个字。",
     "prop": "",
     "cap": "",
     "qs": [
      {
-      "q": "「百鸟之王，非龙非麟」，谜底是哪一种动物？",
+      "q": "在馆内找到绣着「百鸟之王」的织锦实物，它叫什么名字？",
       "opts": [
-       "凤凰",
-       "麒麟",
-       "仙鹤"
+       "凤穿牡丹",
+       "双凤朝阳",
+       "松鹤延年"
       ],
       "a": 0,
-      "tip": "馆内找到对应名称的织锦：凤穿牡丹（凤凰纹）。"
+      "tip": "织锦上的长尾鸟居中对称，身旁开着牡丹——记下它喙旁的那条线索。"
      },
      {
-      "q": "凤凰口弦的数字指向非遗馆展示的西兰卡普工艺步骤的其中一步。请你沿着此线索找出这个关键字，在下一步的文字连线题中进行解谜。",
+      "q": "织锦实物旁的线索，指向非遗馆展示的西兰卡普工艺步骤中的其中一步。请你沿着这条线索找出这一步名称的最后一个字（关键字），在下一步的文字连线题中进行解谜。",
       "opts": [
        "花",
        "篙",
        "线"
       ],
       "a": 0,
-      "tip": "先看清织锦口弦旁的数字，再到馆内展板数到对应工序；取这道工序名的最后一个字，下一步到字格里找草字头下面的部分。"
+      "tip": "先看清织锦实物旁线索上的数字，再到馆内展板数到对应的工序；取这道工序名的最后一个字，下一步到字格里找草字头下面的部件。"
      }
     ]
    },
    {
     "key": "adv",
-    "guide": "任务 2 得到「花」＝「艹」＋「化」；在道具卡表格里把所有的「化」用线连起来，看看是什么数字。",
+    "guide": "任务 2 的末字是「花」；把「花」的草字头遮住，看剩下的部件。到道具卡表格里把同样的部件用线连起来，看看是什么数字。",
     "prop": "assets/props/03.jpg",
     "cap": "道具卡 · 文字连线题（点图放大）",
     "qs": [
      {
-      "q": "在道具卡「文字连线题」的表格里，把「艹」之下对应的「化」连起来，得到的第二位密码是？",
+      "q": "在道具卡「文字连线题」的表格里，把「艹」下面那个部件所在的字连起来，得到的第二位密码是？",
       "opts": [
        "2",
        "3",
        "5"
       ],
       "a": 0,
-      "tip": "把表格里所有的「化」连起来，连线的形状就是数字 2。"
+      "tip": "把表格里「艹」下面的部件连起来，连线的形状就是数字 2。"
      }
     ]
    }
@@ -1849,52 +1849,52 @@ module.exports={
  ],
  "3-0-0": [
   [
-   "传说中的百鸟之王",
-   "传说里，凤凰是群鸟的首领。织锦把羽毛织成一段段色块，远看仍能认出鸟的身形。找一找「凤穿牡丹」，沿着尾羽看到头部，下一条线索藏在鸟喙旁。",
+   "凤穿牡丹 · 馆内的织锦实物",
+   "织锦里的长尾鸟居中对称，身旁开着牡丹，馆里能直接找到这件实物。认准它的位置，下一条线索就藏在鸟喙旁。",
    "故宫博物院 · 神奇动物在故宫、本站任务卡"
   ],
   [
-   "有角有鳞的瑞兽",
-   "麒麟常有鹿一样的身形、头上的角和身上的鳞片。画师把多种动物的特点合在一起，创造出这种瑞兽。谜面说「非麟」，再找找带有翅膀和长尾羽的图案。",
+   "双凤朝阳 · 一对鸟朝向太阳",
+   "双凤朝阳通常是两只鸟相对或齐飞、共同朝向太阳的构图。和馆里这件单独一只长尾鸟配牡丹的实物对不上。",
    "故宫博物院 · 神奇动物在故宫"
   ],
   [
-   "长颈长腿的仙禽",
-   "鹤在传统图案中常用来祝愿长寿。认它可以看细腿、长颈和尖嘴。它确实是鸟，谜面却还给了一个特别的称号，想想谁在传说里能号令群鸟。",
+   "松鹤延年 · 松树与鹤",
+   "松鹤延年以松树和长颈长腿的鹤为主角，常用来祝愿长寿。馆里这件实物的主角却是牡丹与长尾鸟。",
    "故宫博物院 · 神奇动物在故宫"
   ]
  ],
  "3-0-1": [
   [
-   "从工序名里取字",
-   "「捡花」是土家织锦的一道工序。只读工序名的最后一个字，就得到了「花」。用手指盖住上面的草字头，下面还剩一个完整的字。下一关就去字格里找它。",
+   "取工序名的末字",
+   "顺着织锦实物旁的线索，在馆内展板上数到那一道工序，取它名称的最后一个字，就是「花」。把「花」的草字头遮住，下面还剩一个完整的部件，下一关到字格里找它。",
    "中国非遗网 · 土家族织锦技艺、本站取字题"
   ],
   [
-   "另一道工序叫翻篙",
-   "「篙」读 gāo，确实会出现在织锦工序名里。中国非遗网列出的湘西工序中，先有「翻篙」，再有「捡花」。工序表的编号可能不同，这里要读题面指定的两个字。",
+   "另一道工序的末字是「篙」",
+   "工序表里另有一道工序的名称以「篙」结尾（读 gāo）。题目要的是线索所指那一步的末字；对照展板看清行，不要取错工序。",
    "中国非遗网 · 土家族织锦技艺"
   ],
   [
-   "经线和纬线",
-   "织机上绷紧、顺着布的长度排列的是经线，横向穿过它们的是纬线。彩色纬线能织出图案。「线」说的是织锦用的材料，回到题干，读一遍指定的工序名。",
+   "经线与纬线",
+   "织机上绷紧、顺着布的长度排列的是经线，横向穿过它们的是纬线。彩色纬线能织出图案。「线」说的是织锦用的材料，不是线索所指工序名称的末字。",
    "中国非遗网 · 土家族织锦技艺"
   ]
  ],
  "3-1-0": [
   [
    "上半向右，下半向左",
-   "把「花」的草字头遮住，剩下「化」。原卡有八个「化」。从左上角向右，往下走到中间，向左折，再往下，最后向右收笔。连出的折线就是数字 2。",
+   "把「花」的草字头遮住，看剩下的那个部件。原卡里它出现八次：从左上角向右，往下走到中间，向左折，再往下，最后向右收笔。连出的折线就是数字 2。",
    "非遗馆 · 文字连线题原卡"
   ],
   [
    "看下半段的竖线",
-   "写成方块字的 3，上下两段竖线都在右边。看看原卡第四行，「化」靠左还是靠右？用手遮住别的字，沿着第三行往下走一格就能看出差别。",
+   "写成方块字的 3，上下两段竖线都在右边。看看原卡第四行，要连的部件靠左还是靠右？用手遮住别的字，沿着第三行往下走一格就能看出差别。",
    "非遗馆 · 文字连线题原卡"
   ],
   [
    "起笔往哪边拐",
-   "数字 5 的上半段靠左往下走。原卡第二行左边第一格写着「方」，第二格才是「化」。先把前两行的「化」接好，再按相邻的格子往下找。",
+   "数字 5 的上半段靠左往下走。原卡第二行左边第一格写着「方」，第二格才是要连的部件。先把前两行的格子接好，再按相邻的格子往下找。",
    "非遗馆 · 文字连线题原卡"
   ]
  ],
@@ -2375,7 +2375,7 @@ const tasks = [
   '读一读《酉州志》。','找一找绣片上的蝴蝶妈妈。',
   '看舞步，猜猜人们在做什么。','找壁画上最早发生的事。','问问店家，八大碗什么时候上桌？'
 ]
-const clues = ['','对照彩色挂画，数绿色与紫色彩带。','','在字格里把「化」连起来。','找出白百合，数一数花瓣。','看织锦，辨花纹，认一认酉阳的脸壳戏。','跟着做，看看右手指向哪里。','找到小羊浮雕，数一数画中人。']
+const clues = ['','对照彩色挂画，数绿色与紫色彩带。','','在字格里把「艹」下面的部件连起来。','找出白百合，数一数花瓣。','看织锦，辨花纹，认一认酉阳的脸壳戏。','跟着做，看看右手指向哪里。','找到小羊浮雕，数一数画中人。']
 const types = ['街巷彩蛋','织锦寻物','织机集章','织锦猜谜','文学寻人','古歌与织锦','跟跳摆手舞','壁画寻踪','八大碗之谜']
 
 const letters = '化化洛洛方化方洛化化洛洛化方方洛化化洛洛早方方方早早早早'
@@ -4694,7 +4694,7 @@ Z([a,[[7],[3,'orderText']]])
 Z([[7],[3,'lineGame']])
 Z(z[454])
 Z([3,'helper row between'])
-Z([3,'点亮每个「化」，看看连成什么。'])
+Z([3,'点亮相同的部件，看看连成什么。'])
 Z(z[114])
 Z([a,[[6],[[7],[3,'connected']],[3,'length']],z[123][3]])
 Z([3,'lettergrid row wrap'])
@@ -5476,7 +5476,7 @@ Z([3,'danceBoard'])
 Z([a,z[1][1],[[7],[3,'boardW']],[3,'px;height:'],[[7],[3,'boardH']],z[1][7]])
 Z([3,'boardphoto'])
 Z([3,'scaleToFill'])
-Z([3,'/paper/pictures/board.jpg'])
+Z([3,'paper/pictures/board.jpg'])
 Z([[7],[3,'tiles']])
 Z([3,'i'])
 Z([a,[[6],[[7],[3,'item']],[3,'name']],[[2,'?:'],[[6],[[7],[3,'item']],[3,'filled']],[1,'，已贴好'],[1,'，空格']]])
@@ -5487,7 +5487,7 @@ Z([[6],[[7],[3,'item']],[3,'box']])
 Z([[6],[[7],[3,'item']],[3,'filled']])
 Z([a,[3,'cutout '],[[2,'?:'],[[2,'==='],[[6],[[7],[3,'item']],[3,'i']],[1,1]],[1,'inverted'],[1,'']]])
 Z(z[25])
-Z([3,'/paper/pictures/stickers.jpg'])
+Z([3,'paper/pictures/stickers.jpg'])
 Z([[6],[[7],[3,'item']],[3,'photo']])
 Z([[2,'==='],[[7],[3,'placed']],[1,4]])
 Z([3,'pnum'])
@@ -5561,7 +5561,7 @@ Z(z[11])
 Z(z[12])
 Z([3,'PDF　/　8 张任务卡'])
 Z(z[95])
-Z([3,'/paper/pictures/guide.jpg'])
+Z([3,'paper/pictures/guide.jpg'])
 Z([3,'完整地图 ↗'])
 Z([3,'paperbody'])
 Z([3,'pgrid'])
@@ -5611,7 +5611,7 @@ Z([3,'ptext'])
 Z([3,'摆手操教学视频 ↗'])
 Z(z[95])
 Z(z[157])
-Z([3,'/paper/pictures/original.jpg'])
+Z([3,'paper/pictures/original.jpg'])
 Z([3,'旧版纸质地图 ↗'])
 Z([3,'goPlace'])
 Z(z[157])
@@ -5632,7 +5632,7 @@ Z(z[15])
 Z([3,'tapFilm'])
 Z([3,'qrcode'])
 Z([3,'aspectFit'])
-Z([3,'/paper/pictures/douyin.jpg'])
+Z([3,'paper/pictures/douyin.jpg'])
 Z(z[15])
 Z(z[89])
 Z([3,'打开抖音视频　↗'])
@@ -5689,7 +5689,7 @@ Z([3,'fallback'])
 Z([3,'微信未能加载视频。复制链接到抖音打开，或保存抖音码后在抖音里扫一扫。'])
 Z([3,'aspectFit'])
 Z([1,true])
-Z([3,'/paper/pictures/douyin.jpg'])
+Z([3,'paper/pictures/douyin.jpg'])
 Z([3,'copy'])
 Z([3,'复制抖音链接'])
 Z([3,'back'])
@@ -10671,6 +10671,41 @@ page.onLoad()
 document.addEventListener('visibilitychange',()=>{if(document.hidden)page.onHide?.();else page.onShow?.()})
 window.addEventListener('pagehide',()=>page.onHide?.())
 window.addEventListener('pageshow',e=>{if(e.persisted)page.onShow?.()})
+
+/* 2026-12-20 修复：编译产物把答题面板的「进入下一题」按钮属性与文案错位（readnext 按钮无法点击、答对后入口消失）。
+   这里在渲染后校正该按钮：仅当 overlay==='quiz' 且已作答(result) 时显示，点击走 proceed，文字按结果切换。 */
+;(function(){
+  const barLabel = R => R==='review' ? '返回现场资料' : R==='continue' ? '下一题' : R==='card' ? '继续 · 看纹样卡' : '继续 · 看密码'
+  function fixQuizNext(){
+    try{
+      if (typeof page === 'undefined' || !page || !page.data) return
+      const btn = document.querySelector('#app button[data-tap="readnext"], #app button[data-tap="proceed"]')
+      if (!btn) return
+      const d = page.data, active = d.overlay === 'quiz' && !!d.result
+      const wrap = btn.parentElement
+      if (wrap) {
+        if (wrap.className !== 'readnext') wrap.className = 'readnext'
+        const disp = active ? '' : 'none'
+        if (wrap.style.display !== disp) wrap.style.display = disp
+      }
+      if (!active) return
+      if (btn.getAttribute('data-tap') !== 'proceed') btn.setAttribute('data-tap', 'proceed')
+      if (btn.getAttribute('data-uid') !== String(d.uid)) btn.setAttribute('data-uid', String(d.uid))
+      if (btn.className !== 'proceed primary row between') btn.className = 'proceed primary row between'
+      const ts = btn.querySelectorAll('text')
+      const txt = barLabel(d.result)
+      if (ts.length >= 2) {
+        if (ts[0].textContent !== txt) ts[0].textContent = txt
+        if (ts[1].textContent !== '→') ts[1].textContent = '→'
+        if (ts[1].className !== 'arr') ts[1].className = 'arr'
+      }
+    }catch(_){}
+  }
+  window.__kqFixQuizNext = fixQuizNext
+  const root = document.getElementById('app')
+  if (root) new MutationObserver(fixQuizNext).observe(root, {childList:true, subtree:true, attributes:true, characterData:true})
+  fixQuizNext()
+})()
 queueMicrotask(()=>window.mapBoot?.(page))
 
 })();</script><script>// 固定二维码始终访问同一路径。检查首段版本，只有新版本才刷新。
