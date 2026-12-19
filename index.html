@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN" data-game="3e42d78f31b65d3d"><meta charset="UTF-8"><script>
+<!DOCTYPE html><html lang="zh-CN" data-game="993ae6f0e6ed6cd4"><meta charset="UTF-8"><script>
 /* 早期拦截：模板条件错位偶尔把布尔值写进 img src，会导致手机端请求 /true 出现 404 与裂图。 */
 (function(){
   function strip(node){
@@ -771,6 +771,25 @@ button{font-family:inherit}img{display:block;object-fit:contain}img.satmap{objec
 .memsave-body small{margin-top:6px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.5;text-align:center}
 .memsave-share{margin-top:12px;min-height:42px;padding:0 20px;border:1px solid #fff;background:#fff;color:#0a0a0a;font-size:14px;font-weight:700;border-radius:0}
 </style><body><style>#loom .winterline{display:flex;align-items:center}#loom .wintertrack{flex:1;box-sizing:border-box}#loom .wintercloth{display:block;image-rendering:auto;width:min(72vw,51vh,320px);height:min(72vw,51vh,320px)}#loom .winterhint{margin-top:6px}#loom button{font-size:15px;margin-top:20px;padding:10px 20px;border:2px solid #14100f;background:white}#loom button[hidden]{display:none}</style>
+<style>
+/* ===== 结尾页 · 神话地图联动（2026-12-20） ===== */
+.mythbox{margin:18px 0 6px;padding:14px;background:#14100F;color:#F3EDE2;border:1.5px solid #0A0A0A;box-shadow:4px 4px 0 #E0492A;text-align:left}
+.mb-k{display:block;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;letter-spacing:.14em;color:#F0C36A;margin-bottom:6px}
+.mb-t{display:block;font-size:14px;line-height:1.6;font-weight:700;color:#F3EDE2}
+.mb-d{display:block;margin-top:6px;font-size:11.5px;line-height:1.75;color:#C9BFAE}
+.mb-list{margin:10px 0 12px}
+.mb-row{display:flex;align-items:center;gap:8px;padding:7px 0;border-top:1px dashed rgba(243,237,226,.16)}
+.mb-no{flex:none;width:26px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:9px;color:#F0C36A;border:1px solid rgba(240,195,106,.5);text-align:center;line-height:18px}
+.mb-row img{flex:none;width:30px;height:40px;object-fit:cover;background:#2A221B;filter:grayscale(1) brightness(.55);opacity:.7}
+.mb-row.on img{filter:none;opacity:1}
+.mb-tx{flex:1;min-width:0}
+.mb-tx b{display:block;font-size:12px;font-weight:600;color:#F3EDE2;line-height:1.4}
+.mb-row.off .mb-tx b{color:#9B9080}
+.mb-tx span{display:block;font-size:10px;color:#A99E8C;margin-top:1px;line-height:1.4}
+.mb-btn{display:block;margin-top:8px;height:46px;line-height:46px;text-align:center;font-size:13px;font-weight:700;letter-spacing:.08em;text-decoration:none;background:#F0C36A;color:#0A0A0A;border:1px solid #F0C36A}
+.mb-btn.ghost{background:transparent;color:#F3EDE2;border-color:rgba(243,237,226,.5)}
+.mb-tip{display:block;margin-top:8px;font-size:10px;line-height:1.65;color:#9B9080}
+</style>
 <div id="loom" class="winterload" role="status">
 <div class="wintertag mono">XILANKAPU　·　64 × 64</div>
 <div class="wintertitle">酉州古城（冬）</div>
@@ -10812,6 +10831,35 @@ function saveMemory(){
 }
 
 
+function mythBox(st){
+ const regs=[['01','织房',1,'阳雀花','1-yangque.jpg'],['02','堂屋',2,'万字流水纹','2-wanzi.jpg'],['03','后院',3,'岩墙花','3-yanqiang.jpg'],['04','阁楼',4,'四十八勾纹','4-sishibagou.jpg'],['05','白果树下',5,'蝴蝶牡丹花','5-hudiemudan.jpg']]
+ const cards=st.cards||[], spots=require('data').SPOTS||[]
+ const all=!!(st.finished||st.chestOpen||(st.done&&st.done.length>=8)||cards.filter(id=>id!==9).length>=8)
+ const rows=regs.map(r=>{
+  const key=r[3].slice(0,2)
+  const sp=spots.find(s=>s.pattern&&s.pattern.name&&s.pattern.name.indexOf(key)>=0)||{}
+  const got=sp.id!=null&&cards.indexOf(sp.id)>=0
+  return {no:r[0],name:r[1],pno:r[2],cname:r[3],img:'assets/myth/'+r[4],open:got||all}
+ })
+ const open=rows.filter(r=>r.open).length
+ const nos=rows.filter(r=>r.open).map(r=>r.pno).join(',')
+ const game='https://lghtdaily-cloud.github.io/xilankapu-mystery/'+(nos?'?cards='+nos+(all?'&all=1':''):'')
+ const guide='https://lghtdaily-cloud.github.io/xilankapu-mystery/%E7%8E%A9%E6%B3%95%E8%AF%B4%E6%98%8E.html'
+ let h='<div class="mythbox"><div class="mb-k">MYTH MAP · 西兰卡普神话联动</div>'
+ h+='<div class="mb-t">你的纹样已解锁《花的疑案》神话地图 '+open+' / 5 区</div>'
+ h+='<div class="mb-d">'+(all?'全部纹样已集齐，神话地图 5 区全部开放。':'每收集 1 枚对应纹样，解锁神话游戏 1 个区域；集齐全部 8 枚解锁全部 5 区。')+'在「白果树下」点旧织机，听史学解、文献解、记忆解三种说法，解密西兰卡普传说的真相。</div>'
+ h+='<div class="mb-list">'
+ rows.forEach(r=>{
+  h+='<div class="mb-row '+(r.open?'on':'off')+'"><span class="mb-no">'+r.no+'</span><img src="'+r.img+'" alt=""><div class="mb-tx"><b>'+r.name+' · '+r.cname+'</b><span>'+(r.open?'已解锁':'未解锁')+' · 酉州寻遗第 '+r.pno+' 枚纹样卡</span></div></div>'
+ })
+ h+='</div>'
+ h+='<a class="mb-btn" href="'+game+'" target="_blank" rel="noopener">进入《花的疑案》在线游戏 ↗</a>'
+ h+='<a class="mb-btn ghost" href="'+guide+'" target="_blank" rel="noopener">查看《玩法说明》</a>'
+ h+='<div class="mb-tip">进入游戏时自动带上已收集的纹样，逐区解锁神话地图。</div></div>'
+ return h
+}
+
+
 async function renderMemory(el){
  const g=page,st=g.st,d=g.data,r=memoryRole(st),list=memoryUnlocked(st)
  const key=JSON.stringify([r.no,st.memMs,d.date,d.count,st.egg,st.done,st.memRead,st.cards,st.large,st.memChoice,st.memKm,st.memSteps,st.memMode,st.memOrder])
@@ -10903,7 +10951,7 @@ line(139)
  put((memoryDemo?'样例  /  ':'')+'NO. '+r.no,399,531,13,700,INK,'right',mono)
  C.setAttribute('role','img');C.setAttribute('aria-label',[r.name,r.ability,r.line,...metrics.flat(),'已完成 '+route].join('，'))
  C.dataset.ready='true'
- ops.innerHTML='<div class="mapOptions"><button type="button" aria-pressed="'+sat+'">卫星图</button><button type="button" aria-pressed="'+!sat+'">任务图</button></div><p class="cardNote">'+copy+'</p><button class="primary">下载纪念卡 <span class="arr">↓</span></button><details class="numbers"><summary>填写里程和步数</summary><p>可填写手机记录的本次数据，留空显示「未记录」。</p><form><div class="tripInput"><label>公里数<input type="number" step="0.01" min="0" max="999.99" inputmode="decimal" value="'+(st.memKm??'')+'"></label><label>步数<input type="number" step="1" min="0" max="999999" inputmode="numeric" value="'+(st.memSteps??'')+'"></label></div><button class="tripSave">更新纪念卡</button></form></details><details class="unlock"><summary>身份与解锁条件</summary><p><b>'+r.name+'　·　'+r.ability+'</b></p><p>'+r.tags+'</p><p>完成 '+st.done.length+' / 8 站　·　密码 '+d.numCodes+' / 6</p><p>'+(st.egg?'已发现 00 号站台。':'')+'</p><p>'+r.rule+'</p></details><button class="minor">回到地图</button><div class="memo">实线连接已完成的站点，虚线为待访路段。站点连线仅作示意。电子纪念卡仅供留念。</div>'
+ ops.innerHTML='<div class="mapOptions"><button type="button" aria-pressed="'+sat+'">卫星图</button><button type="button" aria-pressed="'+!sat+'">任务图</button></div><p class="cardNote">'+copy+'</p><button class="primary">下载纪念卡 <span class="arr">↓</span></button><details class="numbers"><summary>填写里程和步数</summary><p>可填写手机记录的本次数据，留空显示「未记录」。</p><form><div class="tripInput"><label>公里数<input type="number" step="0.01" min="0" max="999.99" inputmode="decimal" value="'+(st.memKm??'')+'"></label><label>步数<input type="number" step="1" min="0" max="999999" inputmode="numeric" value="'+(st.memSteps??'')+'"></label></div><button class="tripSave">更新纪念卡</button></form></details><details class="unlock"><summary>身份与解锁条件</summary><p><b>'+r.name+'　·　'+r.ability+'</b></p><p>'+r.tags+'</p><p>完成 '+st.done.length+' / 8 站　·　密码 '+d.numCodes+' / 6</p><p>'+(st.egg?'已发现 00 号站台。':'')+'</p><p>'+r.rule+'</p></details><button class="minor">回到地图</button><div class="memo">实线连接已完成的站点，虚线为待访路段。站点连线仅作示意。电子纪念卡仅供留念。</div>'+mythBox(st)
  const update=()=>{g.save();memScroll=0;el.closest('.scroller').scrollTop=0;renderMemory(el)}
  ops.querySelectorAll('.mapOptions button').forEach((btn,i)=>btn.onclick=()=>{st.memMode=i?'task':'sat';update()})
  ops.querySelector('form').onsubmit=e=>{
