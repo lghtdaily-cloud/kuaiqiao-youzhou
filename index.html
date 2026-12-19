@@ -379,12 +379,12 @@ view.winterload{display:none!important}
 .selected .tile{outline:2px solid #e0492a;outline-offset:1px}
 .sat .tile{box-shadow:1px 1px #111}
 .placetap{position:absolute;transform:translateY(-50%);padding:0 7px;width:auto}
-.place{display:block;font-size:15px;padding:1px 3px;line-height:1.36;color:#0a0a0a;background:#fff;transition:transform .24s steps(6),color .2s}
-.sat .place{font-size:14px;border:1px solid #111;padding:1px 5px}
-.place text{color:#3b5bd9;font-size:12px}
+.place{display:block;font-size:15px;padding:1px 2px;line-height:1.36;color:#0a0a0a;background:transparent;text-shadow:-1px -1px 0 #fff,1px -1px 0 #fff,-1px 1px 0 #fff,1px 1px 0 #fff,0 -1px 0 #fff,0 1px 0 #fff,-1px 0 0 #fff,1px 0 0 #fff;transition:transform .24s steps(6),color .2s}
+.sat .place{font-size:14px;border:0;padding:1px 2px}
+.place text{color:#0a0a0a;font-size:12px}
 .pinpress .place,.selected .place,.pin:active .place{transform:translateX(-7px);font-weight:700}
 .left.pinpress .place,.left.selected .place,.pin.left:active .place{transform:translateX(7px)}
-.selected .place{color:#b63018}.sat .selected .place{background:#111;color:white;border-color:white}
+.selected .place{color:#0a0a0a}.sat .selected .place{background:transparent;color:#0a0a0a;border:0}
 .pinpress .tile{outline:2px solid #e0492a;outline-offset:1px}
 .dock{border-top:1px solid #111;padding:0 16px;background:#fff}
 .ticket{animation:pageIn .24s steps(6)}
