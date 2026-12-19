@@ -296,6 +296,8 @@ image{display:block}
 .musicbtn,.foldmusic{color:#2949c4;font-size:20px;min-width:42px;min-height:42px;font-weight:bold}
 .foldmusic{position:absolute;right:18px;font-size:14px;padding:0 10px;border:1px solid #111;background:#fff;z-index:5}
 .winterload{position:fixed;inset:0;left:0;right:0;top:0;bottom:0;background:#f8f6ee;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:1000;color:#14100f}
+/* 编译产物 WXML 残留的重复加载层：静态 #loom(DIV) 才是真正的织机加载页，编译层的 VIEW 与之脱节会卡成全屏米白遮罩，故隐藏。 */
+view.winterload{display:none!important}
 .wintertag,.winterhint{font-size:12px;letter-spacing:2px;color:#675d54}
 .wintertitle{margin:8px 0 19px;font-weight:800;font-size:23px}
 .wintercloth{width:72vw;height:72vw;max-height:51vh;max-width:51vh;padding:6px;border:1px solid #14100f;background:#fff;box-shadow:4px 4px #14100f}
