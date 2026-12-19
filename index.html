@@ -1556,14 +1556,47 @@ const SPOTS = [
     "cap": "道具卡 · 摆手堂「右手臂的指引」四动作图（点图放大）",
     "qs": [
      {
-      "q": "跟着视频学一学。任务卡上说，摆手舞常模仿哪组劳动场景？",
+      "q": "今天的舞蹈动作，以下哪部分来源是罕见的？（可多选，把罕见的两项都选上）",
+      "multi": true,
+      "multiA": [2,3],
+      "a": 2,
       "opts": [
-       "播种、插秧、收割、狩猎",
-       "撒网、捕鱼、采茶、伐木",
-       "骑马、射箭、摔跤、投壶"
+       "插秧",
+       "收割",
+       "狩猎",
+       "纺织"
+      ],
+      "tip": "狩猎是最古老的文化遗存，多保留在大摆手仪式、部分动作已失传；纺织属家庭副业，随现代生活改变渐退出当代编舞。插秧、收割至今仍常见。"
+     },
+     {
+      "q": "递进① 摆手舞分大摆手（祭祀仪式类）与小摆手（日常生产类）。保留更多古老狩猎动作的是哪一类？",
+      "opts": [
+       "大摆手",
+       "小摆手",
+       "两者都没有"
       ],
       "a": 0,
-      "tip": "摆手舞动作多模仿播种、插秧、收割、狩猎。"
+      "tip": "狩猎舞多保留在大摆手仪式中，属于摆手舞最原始的内容。"
+     },
+     {
+      "q": "递进② 土家族历史上把集体狩猎叫作什么？",
+      "opts": [
+       "赶肉 / 赶仗",
+       "赶场",
+       "围山"
+      ],
+      "a": 0,
+      "tip": "集体狩猎叫「赶肉」「赶仗」，集中在正月、二月农闲，全寨成年男性参与，猎物按人头平均分配。"
+     },
+     {
+      "q": "递进③ 西兰卡普里，哪类纹样直接对应摆手舞的狩猎模仿动作与白虎图腾信仰？",
+      "opts": [
+       "动物纹样（白虎纹、蛤蟆纹、阳雀纹）",
+       "几何勾纹（四十八勾等）",
+       "植物纹样（苞谷纹、藤条纹）"
+      ],
+      "a": 0,
+      "tip": "白虎纹、蛤蟆纹、阳雀纹直接对应狩猎模仿动作；白虎纹是巴人后裔的图腾标志，也是狩猎文化的精神符号。"
      }
     ]
    },
@@ -1967,19 +2000,75 @@ module.exports={
  ],
  "6-0-0": [
   [
-   "田里的活，山里的狩猎",
-   "手向外撒，像把种子播到土里。弯腰把手伸向地面，又像在插秧。再看收割和狩猎的动作，想想手里仿佛拿着什么工具。摆手舞能把这些劳动场面一代代传下来。",
-   "酉阳县政府 · 酉阳土家摆手舞、本站任务卡"
+   "常见 · 农事动作",
+   "农耕农事类是摆手舞内容最丰富的部分，撒种、插秧、薅草等动作今天仍在跳，并不罕见。",
+   "用户提供的摆手舞科普材料 · 农耕农事类"
   ],
   [
-   "捕鱼也能跳进舞里",
-   "酉阳摆手舞的题材里确实有捕鱼。这道题要把一整组都对上。试着弯下腰，像往田里放秧苗一样伸手。再看看任务卡上的灰字，有没有提到采茶和伐木？",
-   "酉阳县政府 · 酉阳土家摆手舞"
+   "常见 · 秋收动作",
+   "割谷、打谷、晒谷是农事动作的标准组成部分，对应秋收场景，今天仍常见，不属于罕见来源。",
+   "用户提供的摆手舞科普材料 · 收割加工"
   ],
   [
-   "分清劳作和游戏",
-   "投壶是把箭投进壶口的游戏。看动作时，先想象手里拿着什么，再看手往哪里去。任务卡提到了插秧和收割，找一组能把这些农活也说全的答案。",
-   "故宫博物院 · 铜投壶、本站任务卡"
+   "✓ 罕见 · 最古老的文化遗存",
+   "狩猎舞多保留在大摆手仪式中，属于摆手舞最原始的内容，部分动作已失传，如今已属罕见。这一项要选。",
+   "用户提供的摆手舞科普材料 · 狩猎渔猎类"
+  ],
+  [
+   "✓ 罕见 · 渐退出当代编舞",
+   "纺纱、织布、绩麻属家庭副业，随现代生活方式改变，这类动作已逐渐退出当代编舞，如今少见。这一项要选。",
+   "用户提供的摆手舞科普材料 · 家庭副业"
+  ]
+ ],
+ "6-0-1": [
+  [
+   "✓ 祭祀仪式类",
+   "大摆手属祭祀仪式类，狩猎、征战等古老动作多保留在这里，是最原始内容的载体。",
+   "用户提供的摆手舞科普材料 · 大摆手"
+  ],
+  [
+   "日常生产类",
+   "小摆手偏日常生产，以农耕、生活动作居多。",
+   "用户提供的摆手舞科普材料 · 小摆手"
+  ],
+  [
+   "再想想",
+   "狩猎动作确实保留在摆手舞里，尤其集中在祭祀性的大摆手中。",
+   "用户提供的摆手舞科普材料"
+  ]
+ ],
+ "6-0-2": [
+  [
+   "✓ 集体狩猎的名称",
+   "土家族世居武陵山区，历史上「农耕为主、狩猎为辅」，集体狩猎叫「赶肉」「赶仗」，有完整的仪式、规则和组织。",
+   "用户提供的摆手舞科普材料 · 狩猎传统"
+  ],
+  [
+   "再想想",
+   "「赶场」指赶集，不是集体狩猎的说法。",
+   "用户提供的摆手舞科普材料"
+  ],
+  [
+   "接近但不是本名",
+   "材料中集体狩猎的专门称呼是「赶肉」「赶仗」。",
+   "用户提供的摆手舞科普材料"
+  ]
+ ],
+ "6-0-3": [
+  [
+   "✓ 狩猎与图腾",
+   "白虎纹、蛤蟆纹、阳雀纹直接对应摆手舞中的狩猎模仿动作，白虎纹是巴人后裔的图腾标志，也是狩猎文化的精神符号。",
+   "用户提供的摆手舞科普材料 · 西兰卡普对应"
+  ],
+  [
+   "对应阵型与节律",
+   "单八勾、四十八勾等几何勾纹对应舞蹈阵型与农耕节律，不是狩猎图腾。",
+   "用户提供的摆手舞科普材料 · 西兰卡普对应"
+  ],
+  [
+   "对应农耕场景",
+   "苞谷纹、藤条纹、牡丹纹对应农耕作物与自然环境，与播种、收割动作呼应。",
+   "用户提供的摆手舞科普材料 · 西兰卡普对应"
   ]
  ],
  "6-1-0": [
@@ -2160,7 +2249,10 @@ function answer(st,id,t,q,pick) {
   const live = current(st,s)
   if (!live || live.t !== t || live.q !== q) return 'invalid'
   const problem = s.tiers[t].qs[q]
-  if (pick !== problem.a) return 'miss'
+  if (problem.multi) {
+    const ans = problem.multiA || []
+    if (!Array.isArray(pick) || pick.length !== ans.length || !ans.every(x => pick.indexOf(x) >= 0)) return 'miss'
+  } else if (pick !== problem.a) return 'miss'
   st.qdone[key(id,t,q)] = 1
   sync(st)
   if (t === 0 && st.cards.indexOf(id) >= 0) return 'card'
@@ -2567,10 +2659,11 @@ Page({
   questionAt(t,q,review,replay=false){
     const s=this.data.spot, tier=s.tiers[t], item=tier.qs[q]
     const uid=key(s.id,t,q)
-    const options = item.opts.map((text,i)=>({text,i,tag:'ABC'[i],state:''}))
+    const multi=!!item.multi
+    const options = item.opts.map((text,i)=>({text,i,tag:multi ? '☐' : 'ABC'[i],state:''}))
     // 05 的四道题共用一条进度条，按题目保存。
     const counters=t===1 ? ({1:['绿色彩带','紫色彩带'],7:['壁画中的人'],4:['白百合花瓣']}[s.id]||[]) : []
-    this.panel('quiz',{t,q,uid,tier,question:item.q,options,anchor:'',pickedOption:-1,note:null,heading:review?'答案回看':replay?'重玩苗绣坊':'答题打卡',counts:counters.map(title=>({title,num:0})),total:0,
+    this.panel('quiz',{t,q,uid,tier,question:item.q,options,multi,multiA:item.multiA||[],picked:[],anchor:'',pickedOption:-1,note:null,heading:review?'答案回看':replay?'重玩苗绣坊':'答题打卡',counts:counters.map(title=>({title,num:0})),total:0,
       replay,topics:s.id===5?s.tiers[0].qs.concat(s.tiers[1].qs).map(x=>x.topic):[],step:t?q+1:0,examples:item.pictures||[],tips:0,hint:'',
       order:[],orderedEvents:events.map((v,i)=>({i,v,no:0})),orderText:'', connected:[], grid:this.grid([]), result:review?'review':'',
       observe:tasks[s.id],lineGame:s.id===3 && t===1, historyGame:s.id===7 && t===0 && q===0, flash:'', subNo:q+1})
@@ -2615,6 +2708,26 @@ Page({
     const i=Number(ds.i)
     if(d.overlay!=='quiz'||ds.uid!==d.uid||!d.options[i])return
     const item=d.tier.qs[d.q]
+    /* 多选题：点击切换选中，选满判定；每项点击都展开其解释 */
+    if(item.multi){
+      if(d.result)return this.expandChoice(i,(item.multiA||[]).indexOf(i)>=0)
+      const picked=d.picked.slice()
+      const at=picked.indexOf(i)
+      if(at>=0)picked.splice(at,1); else picked.push(i)
+      const ans=item.multiA||[]
+      const options=d.options.map((o,j)=>Object.assign({},o,{
+        tag:picked.indexOf(j)>=0 ? (ans.indexOf(j)>=0?'✓':'×') : '☐',
+        state: picked.indexOf(j)>=0 ? (ans.indexOf(j)>=0?'good':'bad') : ''
+      }))
+      const nt=notes[d.uid][i]
+      this.setData({picked,options,pickedOption:i,note:{title:nt[0],text:nt[1],from:nt[2]},anchor:'',flash:'多选题 · 已选 '+picked.length+' / '+ans.length+'，全部选对才会记入进度'})
+      const enough=picked.length===ans.length && ans.every(x=>picked.indexOf(x)>=0)
+      if(enough){
+        const result=answer(this.st,d.id,d.t,d.q,picked)
+        if(result!=='invalid'&&result!=='miss'){this.buzz('medium');this.sync({result,flash:'答对了 · 罕见的是狩猎与纺织：'+item.tip})}
+      }
+      return
+    }
     if(d.result || d.options[i].state)return this.expandChoice(i,i===item.a)
     if(d.replay){
       if(i===item.a){
