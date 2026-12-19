@@ -659,14 +659,14 @@ button{font-family:inherit}img{display:block;object-fit:contain}img.satmap{objec
 .drawstage{cursor:pointer;-webkit-user-select:none}.drawstage .drawart{object-fit:contain}.drawstage .drawspeck text{display:block}.drawstage .drawskip:hover{text-decoration:underline}
 
 /* 纹样库下方入口：点亮我的纹样星图 */
-.starmap-entry{display:block;width:100%;margin:20px 0 6px;padding:13px 15px 14px;border:2px solid #0a0a0a;background:#fff9de;text-align:left;box-shadow:4px 4px 0 #f5c518;transition:transform .12s steps(2)}
-.starmap-entry:active,.starmap-entry.press{transform:translate(3px,3px);box-shadow:1px 1px #f5c518}
+.starmap-entry{display:block;width:100%;margin:20px 0 6px;padding:13px 15px 14px;border:2px solid #150c12;background:#1e1017;color:#fff;text-align:left;box-shadow:4px 4px 0 #5c3d61;transition:transform .12s steps(2)}
+.starmap-entry:active,.starmap-entry.press{transform:translate(3px,3px);box-shadow:1px 1px #5c3d61}
 .smx-head{display:flex;align-items:center;justify-content:space-between}
-.smx-k{display:block;font-size:11px;letter-spacing:1.6px;font-weight:700;color:#2949c4}
-.smx-arr{display:block;font-size:18px;font-weight:800;color:#0a0a0a;line-height:1}
-.smx-title{display:block;margin-top:6px;font-size:19px;font-weight:900;line-height:1.3}
-.smx-d{display:block;margin-top:4px;font-size:13px;font-weight:500;color:#575754;line-height:1.55}
-.smx-go{display:inline-block;margin-top:9px;font-size:14px;font-weight:800;color:#0a0a0a;border-bottom:3px solid #e0492a;padding-bottom:1px}
+.smx-k{display:block;font-size:11px;letter-spacing:1.6px;font-weight:700;color:#f37581}
+.smx-arr{display:block;font-size:18px;font-weight:800;color:#fff;line-height:1}
+.smx-title{display:block;margin-top:6px;font-size:19px;font-weight:900;line-height:1.3;color:#fff}
+.smx-d{display:block;margin-top:4px;font-size:13px;font-weight:500;color:rgba(255,255,255,.78);line-height:1.55}
+.smx-go{display:inline-block;margin-top:9px;font-size:14px;font-weight:800;color:#fff;border-bottom:3px solid #e0492a;padding-bottom:1px}
 </style><body><style>#loom .winterline{display:flex;align-items:center}#loom .wintertrack{flex:1;box-sizing:border-box}#loom .wintercloth{display:block;image-rendering:auto;width:min(72vw,51vh,320px);height:min(72vw,51vh,320px)}#loom .winterhint{margin-top:6px}#loom button{font-size:15px;margin-top:20px;padding:10px 20px;border:2px solid #14100f;background:white}#loom button[hidden]{display:none}</style>
 <div id="loom" class="winterload" role="status">
 <div class="wintertag mono">XILANKAPU　·　64 × 64</div>
@@ -2812,7 +2812,7 @@ Page({
       orderText:order.length===4 ? (order.join('')==='1302' ? '顺序对了！选出下面对应的一行。' : '再看一眼壁画。点事件可以撤回。') : ''})
   },
   openBag(){ this.panel('bag',{bagTab:0,heading:'纹样背包',screen:'map'}) },
-  openStarAtlas(){ location.href='starmap.html' },
+  openStarAtlas(){ location.href='https://lghtdaily-cloud.github.io/xilankapu-atlas/' },
   
   slot(e){
     const id=Number(e.currentTarget.dataset.id)
