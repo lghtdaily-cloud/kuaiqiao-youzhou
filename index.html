@@ -667,6 +667,52 @@ button{font-family:inherit}img{display:block;object-fit:contain}img.satmap{objec
 .smx-title{display:block;margin-top:6px;font-size:19px;font-weight:900;line-height:1.3;color:#fff}
 .smx-d{display:block;margin-top:4px;font-size:13px;font-weight:500;color:rgba(255,255,255,.78);line-height:1.55}
 .smx-go{display:inline-block;margin-top:9px;font-size:14px;font-weight:800;color:#fff;border-bottom:3px solid #e0492a;padding-bottom:1px}
+
+/* ===== 寻遗纪念卡（2026-12-19 同源版式） ===== */
+.inner.memory{padding:0 0 34px;background:white;color:#0a0a0a}
+.memory .plate{position:relative;isolation:isolate;aspect-ratio:3/4}
+.memory .cardNote{margin:16px 0 14px;padding-left:12px;border-left:3px solid #e0492a;font-size:1em;line-height:1.65}
+.memory canvas{display:block;width:100%;height:auto}
+.memory .pick{position:absolute;background:transparent;border:0;z-index:1}
+.memory .pick:focus-visible,.memory .pick:hover{outline:2px solid #e0492a;outline-offset:0}
+.memory .pick:active{background:#f5c51840}
+.memory .ops{margin:0 5%}
+.memory .ops button{width:100%;margin:14px 0;text-align:center}
+.memory .primary:hover{background:#0a0a0a}
+.memory .memo{font-size:13px;line-height:1.6}
+.memory details{border-top:1px solid;padding:12px 0;margin-top:12px;font-size:15px}
+.memory details summary{cursor:pointer;font-weight:700}
+.memory details p{margin:6px 0}
+.memory details button{margin:8px 8px 0 0;border:1px solid;padding:5px 8px;display:inline-block;width:auto}
+.memory details button[aria-pressed=true]{background:#f5c518}
+.memory .ops button:focus-visible{outline-color:#e0492a}
+.game .sat .pin{--maptext:15px}
+.game.small .sat .pin,.game.compact .sat .pin{--maptext:14px}
+.game.large .sat .pin{--maptext:16px}
+.game .sat .pin .tile,.game .sat .pin .place,.game .sat .pin .place text{font-size:var(--maptext)!important;line-height:1.2;font-weight:700;letter-spacing:0}
+.game .sat .pin .tile{min-width:1.4em;line-height:1;font-family:Consolas,monospace}
+.game .sat .pin .place{padding:2px 5px;border-width:1.5px}
+.game .sat .pin.complete .tile{color:#0a0a0a;background:#f5c518;border-color:#0a0a0a}
+.game .sat .pin.complete .place text,.game .sat .pin.partial .tile{color:#b43117;border-color:#e0492a}
+.game .sat .pin.selected .place text{color:#f5c518}
+.game .sat .pin.egg:not(.complete) .tile{border:2px dashed #0a0a0a}
+.game .sat .pin:not(.selected) .place{transform:none}
+.game .sat .pin.selected .place{transform:translateX(-3px)}
+.game .sat .pin.left.selected .place{transform:translateX(3px)}
+.memory .mapOptions{display:flex;gap:10px;align-items:center;margin-top:15px}
+.memory .mapOptions button{margin:0;border:1px solid #0a0a0a;font-size:15px;font-weight:700;min-height:39px}
+.memory .mapOptions [aria-pressed=true]{background:#f5c518;color:#0a0a0a}
+.memory .tripInput{display:flex;gap:12px;margin:8px 0}
+.memory .tripInput label{flex:1;min-width:0}
+.memory .tripInput input{font:16px/1.4 monospace;background:white;color:#0a0a0a;border:1px solid;padding:8px;box-sizing:border-box;width:100%;border-radius:0}
+.memory .ops .tripSave{background:#0a0a0a;color:white;padding:8px}
+#samples{width:min(456px,100vw);background:white;position:fixed;top:0;left:50%;transform:translateX(-50%);z-index:15;font:14px/1.4 "Microsoft YaHei",sans-serif;padding:0 12px;box-sizing:border-box;border-left:1px solid #0a0a0a;border-right:1px solid #0a0a0a;display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px}
+#samples strong{font-size:13px}
+#samples select{background:#fff;border:1.5px solid #0a0a0a;font:700 15px/1.2 "Microsoft YaHei",sans-serif;color:black;width:100%;min-width:100px;min-height:40px;padding:6px;box-shadow:3px 3px #0a0a0a;border-radius:0}
+#samples button{background:#f5c518;min-height:40px;padding:0 8px;font-weight:700;border:1.5px solid #0a0a0a;text-align:center}
+#samples select:focus-visible,#samples button:focus-visible{outline:2px solid #e0492a}
+@media(max-width:355px){#samples{gap:5px;padding:0 6px}#samples select{font-size:14px}#samples button{padding:0 4px;font-size:13px}}
+@media(max-height:365px){#samples select,#samples button{min-height:30px}}
 </style><body><style>#loom .winterline{display:flex;align-items:center}#loom .wintertrack{flex:1;box-sizing:border-box}#loom .wintercloth{display:block;image-rendering:auto;width:min(72vw,51vh,320px);height:min(72vw,51vh,320px)}#loom .winterhint{margin-top:6px}#loom button{font-size:15px;margin-top:20px;padding:10px 20px;border:2px solid #14100f;background:white}#loom button[hidden]{display:none}</style>
 <div id="loom" class="winterload" role="status">
 <div class="wintertag mono">XILANKAPU　·　64 × 64</div>
@@ -972,7 +1018,7 @@ const {SPOTS}=require('../utils/data')
 const folder='paper/pictures/'
 const src=f=>folder+f+'.jpg'
 const pad=n=>'0'+n
-const book=SPOTS.map(s=>({id:s.id,title:s.short,full:s.name,n:pad(s.id),url:src(pad(s.id)),prop:[3,4,6].includes(s.id)?src('prop'+pad(s.id)):''}))
+const book=SPOTS.map(s=>({id:s.id,title:s.short,full:s.name,n:pad(s.seq),url:src(pad(s.id)),prop:[3,4,6].includes(s.id)?src('prop'+pad(s.id)):''}))
 // PDF 导出的空卡为 505 × 677。贴纸原图为 1260 × 1694，仅改变视口。
 // 贴法与原小程序 props/06 已完成卡一致，插秧 02 随纸面旋转。
 const W=505,H=677,goal=[252,308]
@@ -1817,6 +1863,14 @@ const EGG = {
  ],
  "footnote": "资料依据：中国非物质文化遗产网「土家族织锦技艺」（Ⅷ-18）；渝府发〔2011〕27号；酉阳府发〔2008〕75号；冉红芳《民族的符号》（2017）；叶德书（2008）；兰凌（2019）；谷斌（2015）；莫彦峰、莫代山（2018）等。"
 }
+// 2026-12-20 地图修正：酉州书院为 01（最北端），展销馆为 02，其余按编号顺延；保留原始 id/经纬度/题库。
+SPOTS.unshift(SPOTS.splice(SPOTS.findIndex(s=>s.id===4),1)[0])
+SPOTS.forEach((s,i)=>{
+ s.seq=i+1
+ s.dist='第 '+s.seq+' 站 / 共 8 站'
+ if(s.id!==8)s.pattern.no=s.seq
+ if(s.id===4)s.short='书院'
+})
 module.exports={PATTERN_SOURCE,COPY,CODE_MAP,SPOTS,EGG,ROUTE_REF}
 
 },
@@ -2175,7 +2229,7 @@ module.exports={
 // 保留 3.3 的点位编号、题目键和存档格式。路线顺序和点位编号分开。
 const { SPOTS, EGG, CODE_MAP } = require('./data')
 const byId = id => id === 0 ? EGG : SPOTS.find(s => s.id === id)
-const label = id => ('0' + id).slice(-2)
+const label = id => ('0' + (byId(id)?.seq||id)).slice(-2)
 const code = id => CODE_MAP.find(c => c.spot === id)
 const key = (id, t, q) => [id, t, q].join('-')
 // 老存档的 8 仍表示八大碗，9 单独记美食走廊。两张卡都指向地图 08。
@@ -2230,6 +2284,7 @@ function sync(st) {
     })
   })
   if(corridor)cards.push(9)
+  if(Array.isArray(st.memOrder))for(const id of done)if(!st.memOrder.includes(id))st.memOrder.push(id)
   st.done = done
   st.cards = cards
   st.codeGot = codes
@@ -2319,15 +2374,20 @@ function pinPos(spot, mode) {
 // 卫星图按原图像素比例与原投影同缩放，00 也保留在可视区。
 function layout(st,mode,w,h){
   const sat=mode==='sat'
-  const sw=Math.min(w,h*0.625), sh=sw*900/431
-  const sx=(w-sw)/2,sy=h/2-sh*.5215
+  const sw=Math.min(w,h*.59), sh=sw*900/431
+  const sx=(w-sw)/2,sy=h/2-sh*.495
   const rows=SPOTS.concat(EGG).map(s=>{
-    const p=pinPos(s,mode),id=s.id
+    const id=s.id,p=pinPos(id===4?SPOTS[1]:s,mode)
     const x=sat?sx+(p.x+SAT.x0)*sw/SAT.imgW:(id?w*p.x/TASK.W:w*.335)
-    const y=sat?sy+(p.y+SAT.y0)*sh/SAT.imgH:h*p.y/TASK.H
+    let y=sat?sy+(p.y+SAT.y0)*sh/SAT.imgH:h*p.y/TASK.H
+// 书院在展销馆上方；仅用相对标注，保留原始资料中的经纬度。
+if(s.seq>=1&&s.seq<=4&&id){
+const start=Math.max(15,h*.054),step=Math.max(22,h*.064)
+y=sat?Math.max(id===4?start:y,start+step*(s.seq-1)+(id===3?Math.max(4,h*.018):0)):h*.065+Math.max(19,h*.074)*(s.seq-1)
+}
     const done=id?phase(st,id)==='done':st.egg
     const owned=st.cards.includes(id)||(id===8&&st.cards.includes(9)), active=st.picked===id
-    const left=sat?[0,2,5,6].includes(id):x>w*.52||id===0
+    const left=sat?[0,1,5,6].includes(id):x>w*.52||id===0||id===4||id===2
     const cls=[s.kind==='key'?'need':'',done?'complete':owned?'partial':'',active?'selected':'',left?'left':'',!id?'egg':''].join(' ')
     return {id,x,y,left,active,owned,done,cls,short:!id?(st.egg||id===st.picked?'站台':'隐藏点'):s.short,label:label(id),
       status:done?'已完成':owned?(id===8?'已收集一张，还差一张':'已得卡，待进阶'):id?'待打卡':'彩蛋'}
@@ -2338,22 +2398,27 @@ function layout(st,mode,w,h){
   let prev=-Infinity
   rows.forEach((r,i)=>{
     const {x,y,id}=r
-    const side=id&&id<=3 ? Math.max(14,Math.min(base,Math.floor(gap))) : base
-    const ly=sat ? y+(id===1?-6:id===3?6:id===7?-5:id===8?5:0)
+    const side=id&&id<=4 ? Math.max(18,Math.min(base,Math.floor(gap)-3)) : base
+    const ly=sat ? y+(id===7?-4:id===8?4:0)
       : id===0 ? y : Math.max(y-h*7/TASK.H,prev+Math.max(25,h*58/TASK.H))
     const shift=sat?Math.max(0,base/2-side/2):0
     r.size=side
     r.boxW=Math.min(42,side+14)
-    r.boxH=id>0&&id<4?Math.floor(gap):id>=7?Math.min(38,Math.floor(h*.064)):id===0?side+2:42
+    r.boxH=id>0&&id<=4?Math.floor(gap):id>=7?Math.min(38,Math.floor(h*.064)):id===0?side+2:42
     r.top=ly-y
     r.offset=Math.ceil(side/2)+shift+9
     r.hit=Math.min(44,Math.floor(id===0?h*.085:id<4?(sat?gap*2:h*.081):id>=7?h*.058:42))
     if(sat&&id>=7)r.hit=Math.max(26,r.hit)
     if(r.hit<26)r.hit=26
-    if(i&&id)links.push({id,style:line(rows[i-1],r),cls:r.done&&rows[i-1].done?'traced':''})
+
     prev=ly
   })
-  return {rows,links,crop:'left:'+sx+'px;top:'+sy+'px;width:'+sw+'px;height:'+sh+'px;'}
+ const route=rows.filter(r=>r.id||st.egg)
+ const walked=(st.memOrder||[]).map(id=>rows.find(r=>r.id===id)).filter(r=>r?.done)
+ const segment=(a,b,ok)=>links.push({id:b.id,from:a,to:b,style:line(a,b),cls:ok?'traced':''})
+ for(let j=1;j<route.length;j++){const a=route[j-1],b=route[j];if(!a.done||!b.done)segment(a,b,false);else if(!walked.length)segment(a,b,true)}
+ for(let j=1;j<walked.length;j++)segment(walked[j-1],walked[j],true)
+ return {rows,links,crop:'left:'+sx+'px;top:'+sy+'px;width:'+sw+'px;height:'+sh+'px;'}
 }
 function line(a,b){
   const dx=b.x-a.x,dy=b.y-a.y
@@ -2391,12 +2456,7 @@ const types = ['街巷彩蛋','织锦寻物','织机集章','织锦猜谜','文�
 const letters = '化化洛洛方化方洛化化洛洛化方方洛化化洛洛早方方方早早早早'
 const events = ['改土归流','先民迁徙入酉','当代非遗保护','三族杂居']
 const panels = {details:'现场资料', quiz:'答题打卡', stamp:'现场打卡', egg:'隐藏站台', bag:'我的背包', card:'纹样卡', code:'进阶完成', help:'玩法与设置', reward:'寻遗纪念卡', weave:'像素织锦', story:'西兰卡普', album:'实景相册'}
-function stats(st){
-  const score=Math.max(0,100-st.hintUse*4+st.local.length*4)
-  const rank=score>=96?'寻遗宗师':score>=82?'酉州神探':score>=66?'寻遗好手':'寻遗新手'
-  const m=Math.max(1,Math.round((Date.parse(st.finishAt)-Date.parse(st.startAt||st.at))/60000))
-  return {rank, time:m>=60?Math.floor(m/60)+' 小时 '+m%60+' 分':(m||1)+' 分钟'}
-}
+function stats(st){return {rank:memoryRole(st).name,time:memoryTime(memorySeconds(st))}}
 panels.food='美食区打卡'
 panels.corridor='土家族美食走廊'
 function read(k) { try { return wx.getStorageSync(k) } catch (_) { return null } }
@@ -2408,14 +2468,15 @@ Page({
   data: {
     drawing:false,ready:false, overlay:'', mode:'sat', screen:'map', fold:'closed', source:PATTERN_SOURCE, egg:EGG, COPY, eggOpen:0,
     bagTab:0, side:0, cardOrigin:'', storageError:false, introScene:0, introLeft:15,
-    letters:letters.split(''), events, id:1, spot:SPOTS[0], stage:'basic', count:0, numCodes:0,
+    letters:letters.split(''), events, id:4, spot:SPOTS[0], stage:'basic', count:0, numCodes:0,
     totalCards,slots:[],codes:[], pieces:Array.from({length:16},(_,i)=>i), win:{}, map:{rows:[],links:[]}
   },
   onLoad() {
     clearTimeout(this._land)
     const saved=read(KEY)
     this.st=restore(saved)
-    if(!this.st.route2026 && !this.st.cards.length && !Object.keys(this.st.qdone).length)this.st.picked=1
+    memoryStart(this)
+    if(!this.st.cards.length && !Object.keys(this.st.qdone).length)this.st.picked=4
     this.st.route2026=true
     this.measure()
     this.setData({mode:'sat',screen:'map',overlay:''})
@@ -2563,7 +2624,7 @@ Page({
       image:r.pattern.img, small:r.pattern.credit, title:r.title,on:st.cards.includes(r.id), done:st.done.includes(r.place)}))
     const foodStops=slots.filter(r=>r.place===8)
     const meals=foodStops.filter(r=>r.on).length
-    const codes = CODE_MAP.map(c=>Object.assign({},c,{value:st.codeGot[c.spot]||'', short:byId(c.spot).short}))
+    const codes = CODE_MAP.map(c=>Object.assign({},c,{seq:byId(c.spot).seq,value:st.codeGot[c.spot]||'', short:byId(c.spot).short}))
     const nextId = next(st,id)
     const chest = id===1 && count===totalCards
     let action = stage==='egg' ? (st.egg?'重读彩蛋':'发现彩蛋') : stage==='stamp' ? '到站打卡' :
@@ -2854,6 +2915,7 @@ Page({
     const d=this.data
     if(d.overlay!=='card'||d.drawing||d.turning==='depart')return
     const side=d.side?0:1
+    if(side)memoryRead(this,d.card.id)
     if(d.stillDraw)return this.setData({side})
     this.setData({turning:'depart'})
     this._turn=setTimeout(()=>{if(this.data.overlay==='card'&&!this.data.drawing)this.setData({side,turning:'arrive'})},170)
@@ -2861,7 +2923,7 @@ Page({
   back(){
     const d=this.data
     if(d.overlay==='card'&&d.drawing)return this.finishDraw()
-    if(d.overlay==='card'&&d.cardOrigin==='reward')return this.panel('reward',{burst:false,routeRef:ROUTE_REF})
+    if(d.overlay==='card'&&d.cardOrigin==='reward')return this.panel('reward',{burst:false})
     if((d.overlay==='card'&&d.cardOrigin==='food')||d.overlay==='corridor')return this.panel('food')
     if(d.overlay==='quiz'&&d.result==='review')return this.details()
     if(d.overlay==='card' && d.cardOrigin==='bag') return this.openBag()
@@ -2871,7 +2933,7 @@ Page({
   cardGo(){
     const d=this.data
     if(d.drawing)return this.finishDraw()
-    if(d.cardOrigin==='reward')return this.panel('reward',{burst:false,routeRef:ROUTE_REF})
+    if(d.cardOrigin==='reward')return this.panel('reward',{burst:false})
     if(d.cardOrigin==='bag') return this.select(d.card.place)
     if(d.cardOrigin==='food')return this.panel('food')
     if(d.stage==='food')return this.foodTask(d.card.id===8?9:8)
@@ -2882,6 +2944,7 @@ Page({
   toggleEgg(e){ const i=Number(e.currentTarget.dataset.i);this.setData({eggOpen:this.data.eggOpen===i?-1:i}) },
   markEgg(){
     this.st.egg=true
+    if(Array.isArray(this.st.memOrder)&&!this.st.memOrder.includes(0))this.st.memOrder.push(0)
     this.select(next(this.st))
     this.toast('彩蛋已点亮')
   },
@@ -2893,11 +2956,12 @@ Page({
   chest(){
     if (this.st.cards.length!==totalCards || this.st.picked!==1) return
     const first=!this.st.chestOpen
+    memoryFinish(this)
     this.st.chestOpen=true
     this.st.finished=true
     this.st.finishAt=this.st.finishAt || new Date().toISOString()
     this.sync()
-    this.panel('reward',{burst:first,stats:stats(this.st),routeRef:ROUTE_REF})
+    this.panel('reward',{burst:first,stats:stats(this.st)})
     this.buzz('medium')
   },
   help(){ this.panel('help') },
@@ -2915,7 +2979,7 @@ Page({
       success:r=>{
         if(!r.confirm) return
         const st=this.st
-        this.st=restore({route2026:true,large:st.large,quiet:st.quiet,vibration:st.vibration,muted:st.muted})
+        this.st=restore({route2026:true,large:st.large,quiet:st.quiet,vibration:st.vibration,muted:st.muted});memoryStart(this)
         this.setData({mode:'sat'});this.sync({screen:'map',overlay:'',bagTab:0})
       }})
   },
@@ -2946,12 +3010,14 @@ Page({
   },
   navSpot(){
     const s=this.data.spot
+    if(s.id===4)return this.toast('书院在展销馆上方，地图为示意位置')
     wx.openLocation({latitude:s.lat,longitude:s.lng,name:s.name,scale:18,fail:()=>{
       wx.showModal({title:'地图暂未打开',content:'要复制「'+s.name+'」的坐标吗？',confirmText:'复制坐标',success:r=>{if(r.confirm && this.data.id===s.id)this.copySpot()}})
     }})
   },
   copySpot() {
     const s=this.data.spot
+    if(s.id===4)return this.toast('书院坐标待核对，请以现场指引为准')
     wx.setClipboardData({data:s.name+' '+s.lat.toFixed(6)+','+s.lng.toFixed(6)})
   },
   pickPhoto() {
@@ -2987,63 +3053,7 @@ Page({
     wx.showModal({title:'重新织一条？',content:'只清空像素织带，保留寻遗进度。',success:r=>{if(!r.confirm)return;this.stopEffects();try{wx.setStorageSync('kq-weave-2',null)}catch(_){} this.initWeave()}})
   },
   weave(){this.panel('weave');wx.nextTick(()=>this.initWeave())},
-  savePoster() {
-    const q = wx.createSelectorQuery().in(this);
-    q.select("#poster").fields({ node: true, size: true }).exec(res => {
-      const r = res && res[0];
-      if (!r || !r.node) return this.toast("纪念卡还没准备好");
-      const canvas = r.node;
-      const W = 640, H = 910, dpr = 2;
-      canvas.width = W * dpr; canvas.height = H * dpr;
-      const ctx = canvas.getContext("2d");
-      ctx.scale(dpr, dpr);
-      ctx.fillStyle = "#FFFFFF"; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "#0A0A0A"; ctx.fillRect(0, 0, W, 10); ctx.fillRect(0, H - 10, W, 10);
-      ctx.textAlign = "center"; ctx.fillStyle = "#0A0A0A";
-      ctx.font = "bold 30px monospace"; ctx.fillText("酉州寻遗 · 西兰卡普", W / 2, 82);
-      ctx.font = "16px sans-serif"; ctx.fillStyle = "#E0492A"; ctx.fillText("寻遗侦探 · 专属电子织锦纪念卡", W / 2, 116);
-      const imgs = collection.map(s => s.pattern);
-      const gx = 50, gy = 147, cw = 156, gap = 36;
-      let done = 0;
-      const finish = () => {
-        ctx.fillStyle = "#555"; ctx.font = "12px sans-serif";ctx.textAlign="center"
-        ctx.fillText("02、03 采用展厅纹样参考图，07 为原版示意图", W / 2, H - 91)
-        ctx.fillStyle = "#6B6B6B"; ctx.font = "13px monospace"; ctx.textAlign = "center";
-        ctx.fillText("9 枚纹样   /   8 站   ·   " + (this.st.name || "寻遗人") + "   ·   " + this.data.date, W / 2, H - 64);
-        ctx.fillStyle = "#E0492A"; ctx.font = "bold 15px sans-serif"; ctx.fillText("织纹藏旧事，足迹印古城", W / 2, H - 38);
-        if (!wx.canvasToTempFilePath) return;
-        wx.canvasToTempFilePath({
-          canvas, fileType: "jpg", quality: 0.92, destWidth: W * dpr, destHeight: H * dpr,
-          success: r2 => {
-            wx.saveImageToPhotosAlbum({
-              filePath: r2.tempFilePath,
-              success: () => this.toast("纪念卡已存入相册"),
-              fail: () => this.toast("保存失败，请允许相册权限")
-            });
-          },
-          fail: () => this.toast("生成失败，再试一次")
-        });
-      };
-      imgs.forEach((p, i) => {
-        const cx = gx + (i % 3) * (cw + gap), cy = gy + Math.floor(i / 3) * (cw + 61);
-        const img = canvas.createImage();
-        const step = () => {
-          ctx.fillStyle = "#FFFFFF"; ctx.fillRect(cx, cy, cw, cw);
-          ctx.strokeStyle = "#0A0A0A"; ctx.lineWidth = 1.5; ctx.strokeRect(cx, cy, cw, cw);
-          try { const k=Math.min(cw / img.width, cw / img.height); const w=img.width*k,h=img.height*k; ctx.drawImage(img,cx+(cw-w)/2,cy+(cw-h)/2,w,h); } catch (e) {}
-          ctx.fillStyle = "#0A0A0A"; ctx.font = "bold 17px sans-serif"; ctx.textAlign = "center";
-          ctx.fillText(p.name, cx + cw / 2, cy + cw + 22);
-          ctx.fillStyle = "#555"; ctx.font = "13px sans-serif";
-          ctx.fillText(collection[i].n+"  "+collection[i].title, cx + cw / 2, cy + cw + 43);
-          done++;
-          if (done === imgs.length) finish();
-        };
-        img.onload = step;
-        img.onerror = () => this.toast('原图加载失败，请重试');
-        img.src = p.img;
-      });
-    });
-  },
+  savePoster(){saveMemory()},
 
   initWeave() {
     if(this.wg)clearInterval(this.wg.timer)
@@ -5132,7 +5142,7 @@ Z([a,z[832][1],[[6],[[7],[3,'item']],[3,'digit']],[3,' 位']])
 Z(z[127])
 Z([3,'strong'])
 Z(z[114])
-Z([a,[3,'0'],[[6],[[7],[3,'item']],[3,'spot']],z[74][2]])
+Z([a,[3,'0'],[[6],[[7],[3,'item']],[3,'seq']],z[74][2]])
 Z([a,z[232][1]])
 Z([[6],[[7],[3,'item']],[3,'value']])
 Z(z[156])
@@ -5236,11 +5246,11 @@ Z(z[694])
 Z([a,[3,'1–5 人同行 · 约 3–4 小时 · '],z[123][2],[3,' / 8 站完成']])
 Z([3,'steps'])
 Z([3,'1'])
-Z([3,'展开卫星图，点方块或地名选站。切换到任务图，可以从 01 展销馆沿虚线走到 08 美食区，也可以就近开始。'])
+Z([3,'展开卫星图，点方块或地名选站。切换到任务图，可以从 01 书院出发，按编号走到 08 美食区，也可以就近开始。'])
 Z([3,'2'])
 Z([3,'点地图下方的「答题打卡」。答对本站基础题就能收卡，工作坊直接盖章。美食区有两张卡，走廊打卡领「椅子花」，答八大碗题领「桌子」。进阶题能找到实体宝盒的六位密码。'])
 Z([3,'3'])
-Z([3,'集齐九张卡，回到 01 展销馆开数字宝箱。进度保存在本机。'])
+Z([3,'集齐九张卡，回到 02 展销馆开数字宝箱。进度保存在本机。'])
 Z(z[455])
 Z([3,'地图上，◆ 表示已收卡、还有任务，✓ 表示本站完成。先停下再看手机。00 是隐藏彩蛋，找路请以实地标识为准。'])
 Z(z[299])
@@ -10614,6 +10624,225 @@ const wx={
  saveImageToPhotosAlbum({filePath}){const a=document.createElement('a');a.href=filePath;a.download='酉州寻遗-纪念卡.jpg';a.click();wx.showToast({title:'已生成纪念卡'})}
 }
 const tagmap={'wx-image':'img'}
+// 仅替换寻遗纪念卡内部区域。存档扩展只记录前台时长与翻阅过的不同卡背。
+const memoryDemo=false
+const RED='#e0492a',INK='#0a0a0a',YEL='#f5c518',PAPER='#fff'
+const memoryRoles=[
+['01','寻纹拾遗者','探索力',RED,INK,'八站寻遗，一路识锦。','从书院到摆手堂，再到飘着饭菜香的美食街。八个地方，九张花样，这一路的见闻都装进了你的背包。','完成八站打卡，集齐九张纹样卡。','好奇 · 专注 · 有始有终'],
+['02','飞梭集锦者','行动力',YEL,INK,'穿街过巷，沿途集锦。','这一趟，你走得轻快，古城里的花样也收齐了。等有空时，记得翻到卡片背面，那里还藏着许多故事。','在 30 分钟内完成八站打卡，集齐九张纹样卡。','轻快 · 直接 · 随行'],
+['03','慢游识花者','感知力',PAPER,INK,'慢慢看，花里有故事。','你在一幅织锦前停留的时间，足够认出花枝间的阳雀，也足够看清勾纹里的转折。那些容易被匆匆略过的细节，都被你留在了记忆里。','超过 60 分钟，至少完成六站，翻阅已收集纹样卡的 60% 或以上。','耐心 · 细腻 · 求知'],
+['04','留花再访者','自在力',INK,PAPER,'留几朵花，等下次相逢。','这一趟，有些花样遇见了，有些还留在古城里。倒也正好，下次再来酉阳，又多了几个想去的地方。','已收下纹样，还有站点待访，暂未解锁慢游识花者。','随性 · 松弛 · 自在'],
+['00','漫步拾慧者','洞察力',INK,YEL,'地图之外，还有线索。','八站走完，你还愿意多看一眼。走出古城，来到公交站台，你发现那些在展馆里认识的花样，原来也藏在人们的日常生活里。','完成八站打卡，集齐九张纹样卡，再发现 00 号公交站台。','敏锐 · 细心 · 追根究底']
+].map(([no,name,ability,bg,fg,line,words,rule,tags],index)=>({no,name,ability,bg,fg,line,words,rule,tags,index}))
+function memorySeconds(st){
+ const last=Date.parse(st.finishAt)||Date.now(),first=Date.parse(st.startAt||st.at)||last
+ return Math.max(0,Math.floor((Number.isFinite(st.memMs)?st.memMs:last-first)/1000))
+}
+function memoryTime(t){return [Math.floor(t/3600),Math.floor(t%3600/60),t%60].map(n=>String(n).padStart(2,'0')).join(':')}
+function memoryReads(st){return new Set((st.memRead||[]).filter(i=>st.cards.includes(i))).size}
+function memoryUnlocked(st){
+ const all=st.cards.length===9&&st.done.length===8,sec=memorySeconds(st),list=[]
+ if(all&&st.egg)list.push(4)
+ if(st.done.length>=6&&sec>3600&&st.cards.length&&memoryReads(st)*5>=st.cards.length*3)list.push(2)
+ if(all&&sec<=1800)list.push(1)
+ if(all)list.push(0)
+ if(!list.length)list.push(3)
+ return list
+}
+function memoryRole(st){const a=memoryUnlocked(st);return memoryRoles[a.includes(st.memChoice)?st.memChoice:a[0]]}
+let memGame,memAt=0,memLastRead,memReadStart=0,memScroll=0
+function memoryStart(g){
+ memGame=g;memAt=0;memLastRead=null;memScroll=0
+ if(!g.st.done.length&&!g.st.egg)g.st.memOrder=[]
+ if(!g.st.finishAt&&!Number.isFinite(g.st.memMs)&&!g.st.cards.length)g.st.memMs=0
+}
+function memoryTick(){
+ if(!memGame||memoryDemo)return
+ const st=memGame.st
+ if(memAt&&Number.isFinite(st.memMs)&&!st.finishAt)st.memMs+=Math.max(0,performance.now()-memAt)
+ memAt=0
+}
+function memoryFinish(g){memoryTick();g.st.memRead=(g.st.memRead||[]).slice()}
+function memoryRead(g,id){
+ if(g!==memGame||g.st.finishAt||memoryDemo)return
+ memLastRead=id;memReadStart=performance.now()
+}
+function memoryVisibility(){
+ if(!memGame||memoryDemo)return
+ memoryTick()
+ if(!document.hidden&&!memGame.st.finishAt&&!memGame.data.fold)memAt=performance.now()
+ if(memGame.data.overlay!=='card'||document.hidden)memLastRead=null
+}
+document.addEventListener('visibilitychange',memoryVisibility)
+window.addEventListener('pagehide',memoryTick)
+window.addEventListener('pageshow',memoryVisibility)
+if(!memoryDemo)setInterval(()=>{
+ if(!memGame||document.hidden||memGame.st.finishAt)return
+ const d=memGame.data
+ if(memLastRead!=null&&d.overlay==='card'&&d.card.id===memLastRead&&d.side===1&&performance.now()-memReadStart>=3000){
+  memGame.st.memRead=[...new Set([...(memGame.st.memRead||[]),memLastRead])]
+  memLastRead=null;memGame.save()
+ }
+ if(memAt&&performance.now()-memAt>=15000){memoryVisibility();memGame.save()}
+},1000)
+function memoryIcon(ctx,n,x,y){
+ ctx.save();ctx.translate(x,y);ctx.scale(3,3)
+ function box(x,y,w,h,col=INK){ctx.fillStyle=col;ctx.fillRect(x,y,w,h)}
+ function dot(x,y,col){box(x,y,1,1,col)}
+ function star(x,y,c){box(x-2,y,5,1,c);box(x,y-2,1,5,c);box(x-1,y-1,3,3,c);dot(x,y,PAPER)}
+ function flower(x,y,c){for(let i=-2;i<=2;i++){box(x-1,y+i*2,3,1,c);box(x+i*2,y-1,1,3,c)}box(x-2,y-2,5,5,c);box(x-1,y-1,3,3,YEL);dot(x,y,INK)}
+ if(n===0){
+  for(let i=0;i<27;i++){const j=i%9,t=12+Math.floor((i<9?8-j:i<18?j:8-j)/3)
+   box(2+i,t,1,15);if(i%9>0&&i%9<8)box(2+i,t+2,1,11,i<9?YEL:PAPER)}
+  for(const [i,j] of [[5,22],[7,20],[11,19],[14,21],[17,23],[20,21],[23,19],[25,17]])box(i,j,2,2,INK)
+  box(21,2,2,16);box(11,3,11,8);box(9,5,4,4);box(12,5,9,4,RED);box(10,6,4,2,RED);box(20,16,4,2,RED);star(5,7,RED);star(28,10,YEL)
+ }else if(n===1){
+  for(let i=0;i<17;i++){let j=[0,0,1,1,2,2,2,1,1,0,0,-1,-1,-2,-2,-1,0][i];box(i,23+j,2,2,RED)}
+  for(let i=0;i<26;i++){let t=Math.min(5,Math.floor(Math.min(i,25-i)*.75)),b=18-Math.floor(i/5);box(5+i,b-t,1,2*t+3);if(t>=1)box(i+5,b-t+2,1,2*t-1,YEL)}
+  box(13,14,10,5);box(15,15,6,3,RED);box(17,15,1,3,PAPER);box(19,15,1,3,PAPER)
+  box(2,12,8,2);box(5,8,10,2,RED);box(1,16,4,1);star(25,6,YEL);star(24,24,INK)
+ }else if(n===2){
+  box(2,11,28,16);box(12,26,8,3);box(4,9,10,16);box(18,9,10,16)
+  box(4,13,10,12,YEL);box(18,13,10,12,RED)
+  box(6,11,7,12,PAPER);box(13,13,2,11,PAPER);box(19,11,7,12,PAPER);box(17,13,2,11,PAPER)
+  box(7,15,5,1);box(7,18,5,1);box(7,21,4,1);box(20,15,5,1);box(20,18,4,1);box(20,21,5,1)
+  box(8,23,3,7,RED);flower(16,6,RED);star(5,5,YEL);star(27,6,INK)
+ }else if(n===3){
+  for(let [a,b] of [[5,16],[13,9]]){box(a,b+1,5,6);box(a+1,b,3,2);box(a+1,b+8,4,3);box(a+1,b+4,3,1,PAPER)}
+  flower(24,22,RED)
+  for(let i of [-1,1]){let a=i===1?23:17;box(a,3,5,5);box(a+1,4,3,3,YEL);box(a+1,8,3,3,RED)}box(22,6,1,6);star(6,7,RED);dot(13,24,INK)
+ }else{
+  box(3,2,18,15);box(5,4,14,11,RED);box(10,17,4,11);box(7,27,10,2)
+  for(let a of [6,13]){box(a,6,5,7,PAPER);box(a+1,7,3,5,INK)}
+  for(let i=-6;i<=6;i++){let b=Math.floor(Math.sqrt(40-i*i));box(21+i,18-b,1,2*b+1);if(Math.abs(i)<=4){let m=Math.floor(Math.sqrt(20-i*i));box(21+i,18-m,1,2*m+1,YEL)}}
+  for(let j=0;j<6;j++)box(24+j,22+j,3,3);star(21,18,RED);star(27,6,YEL)
+ }
+ ctx.restore()
+}
+const memCache=new Map()
+function memoryPhoto(src){
+ if(!memCache.has(src))memCache.set(src,new Promise((ok,bad)=>{const im=new Image;im.onload=()=>ok(im);im.onerror=bad;im.src=assets[src]||src}))
+ return memCache.get(src)
+}
+function saveMemory(){
+ const c=document.querySelector('.memory canvas')
+ if(!c||!c.dataset.ready)return page.toast('正在织入纹样，请稍候')
+ const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='酉州寻遗-'+memoryRole(page.st).name+'.png';a.click();page.toast('纪念卡已生成')
+}
+
+
+async function renderMemory(el){
+ const g=page,st=g.st,d=g.data,r=memoryRole(st),list=memoryUnlocked(st)
+ const key=JSON.stringify([r.no,st.memMs,d.date,d.count,st.egg,st.done,st.memRead,st.cards,st.large,st.memChoice,st.memKm,st.memSteps,st.memMode,st.memOrder])
+ if(el.dataset.memory===key&&el.querySelector('canvas'))return
+ el.dataset.memory=key;el.classList.add('memory')
+ const C=document.createElement('canvas'),plate=document.createElement('div'),ops=document.createElement('div')
+ plate.className='plate';ops.className='ops';plate.append(C)
+ el.replaceChildren(plate,ops)
+const W=420,h=560,D=3,c=C.getContext('2d')
+ const sans='"Microsoft YaHei","PingFang SC",sans-serif',mono='Consolas,Menlo,monospace'
+ function put(t,x,y,n=15,b=600,color=INK,align='left',f=sans){
+  c.font=b+' '+n+'px '+f;c.fillStyle=color;c.textBaseline='middle';c.textAlign=align;c.fillText(t,x,y)
+ }
+ function fill(x,y,w,h,col=INK){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function line(y){fill(21,y,378,1)}
+ function weave(y){
+  fill(0,y,W,10)
+  for(let i=0;i<21;i++){
+   const col=i%2?YEL:RED,dx=i*20
+   for(let j=0;j<5;j++){
+    const s=2-Math.abs(2-j)
+    fill(dx+8-s*2,y+2*j,4+4*s,2,col)
+    if(s>=1)fill(dx+10-s*2,y+2*j,4*s,2,INK)
+   }
+   fill(dx+9,y+4,2,2,PAPER);fill(dx,y+4,2,2,PAPER)
+  }
+ }
+ const copy=r.index===3&&st.cards.length===9?'九张花样都进了背包，还有几处进阶线索，留给下次来酉州时慢慢找。':r.words
+ C.width=W*D;C.height=h*D;c.scale(D,D)
+ fill(0,0,W,h,PAPER)
+ weave(0);weave(h-10)
+ const tm=new Date(st.finishAt||Date.now()),date=[tm.getFullYear(),('0'+(tm.getMonth()+1)).slice(-2),('0'+tm.getDate()).slice(-2)].join('.')
+ fill(21,27,9,9,RED);put('酉州寻遗',39,32,16,850);put('YOUZHOU QUEST',113,33,12,700,INK,'left',mono)
+ put('寻迹路线   '+st.done.length+' / 8 站'+(st.egg?'  +  00':''),399,33,14,700,INK,'right')
+ put(r.name,20,81,36,900)
+ const bx=216
+ fill(bx,68,56,24,r.bg)
+ if(r.bg===PAPER){fill(bx,68,56,24);fill(bx+1,69,54,22,PAPER)}
+ put(r.ability,bx+28,81,14,800,r.fg,'center')
+ put(r.line,22,119,17,500)
+ c.save();c.translate(314,46);c.scale(8/9,8/9);memoryIcon(c,r.index,0,0);c.restore()
+line(139)
+ const sat=(st.memMode||'sat')==='sat',mw=206,mh=349,mx=21,my=151
+ const map=require('layout').layout(st,sat?'sat':'task',mw,mh)
+ const bg=sat?await memoryPhoto('assets/map/sat.jpg').catch(()=>null):null
+ if(!C.isConnected||el.dataset.memory!==key)return
+ c.save();c.translate(mx,my)
+ c.beginPath();c.rect(0,0,mw,mh);c.clip()
+ if(bg){
+  const [l,t,w,k]=Array.from(map.crop.matchAll(/(-?[\d.]+)px/g),m=>Number(m[1]))
+  c.drawImage(bg,l,t,w,k)
+ }else{
+  for(let x=5;x<mw;x+=12)for(let y=5;y<mh;y+=12){c.fillStyle='rgba(10,10,10,.22)';c.fillRect(x,y,1,1)}
+ }
+ for(const e of map.links){
+  const completed=e.cls==='traced'
+  c.beginPath();c.moveTo(e.from.x,e.from.y);c.lineTo(e.to.x,e.to.y)
+  c.setLineDash(completed?[]:[6,4])
+  if(bg){c.lineWidth=4;c.strokeStyle='rgba(0,0,0,.52)';c.stroke()}
+  c.lineWidth=completed?3:2;c.strokeStyle=completed?(bg?YEL:RED):(bg?PAPER:INK);c.stroke()
+ }
+ c.setLineDash([])
+ for(const m of map.rows){
+  const x=Math.round(m.x),y=Math.round(m.y),sz=m.id&&m.id<=4?18:23
+  const t=m.id?m.short:m.done?'站台':'隐藏点',left=m.left,done=m.done
+  const width=t.length*13+10,tx=Math.max(2,Math.min(mw-width-2,left?x-sz/2-6-width:x+sz/2+6)),ty=y-10
+  const a=Math.round(x-sz/2),b=Math.round(y-sz/2)
+  if(m.id===4){fill(a-2,b-2,sz+4,sz+4,RED)}
+  if(m.id===0&&!done){fill(a,b,sz,sz,PAPER);c.setLineDash([3,2]);c.strokeStyle=INK;c.lineWidth=1.7;c.strokeRect(a,b,sz,sz);c.setLineDash([])}
+  else{fill(a,b,sz,sz);fill(a+1.5,b+1.5,sz-3,sz-3,done?YEL:PAPER)}
+  put(m.label,x,y+.5,13,800,INK,'center',mono)
+  const origin=m.id===4
+  fill(tx,ty,width,20,origin?PAPER:INK);fill(tx+1,ty+1,width-2,18,origin?INK:PAPER)
+  put(t,tx+width/2,ty+10.5,13,700,origin?PAPER:INK,'center')
+ }
+ c.restore();c.lineWidth=1;c.strokeStyle=INK;c.strokeRect(mx,my,mw,mh)
+ const duration=memoryTime(memorySeconds(st)),km=Number.isFinite(st.memKm)?st.memKm.toFixed(2):'未记录',steps=Number.isFinite(st.memSteps)?String(st.memSteps):'未记录'
+ const metrics=[['里程 · 公里',km],['行走步数',steps],['寻迹用时',duration],['寻迹日期',date]]
+ metrics.forEach(([label,value],i)=>{
+  const y=my+11+87*i,x=249
+  fill(x,y+2,7,7,i===0||i===2?RED:YEL)
+  put(label,x+15,y+6,14,600)
+  if(i!==3)fill(x,y+63,150,1)
+  put(value,x-1,y+38,value==='未记录'?20:[31,31,25,21][i],800,INK,'left',value==='未记录'?sans:mono)
+ })
+ line(512)
+ const route=map.rows.filter(m=>m.done).map(m=>m.short).join('、')
+ put('酉阳 · 酉州古城',21,531,14,700)
+ put((memoryDemo?'样例  /  ':'')+'NO. '+r.no,399,531,13,700,INK,'right',mono)
+ C.setAttribute('role','img');C.setAttribute('aria-label',[r.name,r.ability,r.line,...metrics.flat(),'已完成 '+route].join('，'))
+ C.dataset.ready='true'
+ ops.innerHTML='<div class="mapOptions"><button type="button" aria-pressed="'+sat+'">卫星图</button><button type="button" aria-pressed="'+!sat+'">任务图</button></div><p class="cardNote">'+copy+'</p><button class="primary">下载纪念卡 <span class="arr">↓</span></button><details class="numbers"><summary>填写里程和步数</summary><p>可填写手机记录的本次数据，留空显示「未记录」。</p><form><div class="tripInput"><label>公里数<input type="number" step="0.01" min="0" max="999.99" inputmode="decimal" value="'+(st.memKm??'')+'"></label><label>步数<input type="number" step="1" min="0" max="999999" inputmode="numeric" value="'+(st.memSteps??'')+'"></label></div><button class="tripSave">更新纪念卡</button></form></details><details class="unlock"><summary>身份与解锁条件</summary><p><b>'+r.name+'　·　'+r.ability+'</b></p><p>'+r.tags+'</p><p>完成 '+st.done.length+' / 8 站　·　密码 '+d.numCodes+' / 6</p><p>'+(st.egg?'已发现 00 号站台。':'')+'</p><p>'+r.rule+'</p></details><button class="minor">回到地图</button><div class="memo">实线连接已完成的站点，虚线为待访路段。站点连线仅作示意。电子纪念卡仅供留念。</div>'
+ const update=()=>{g.save();memScroll=0;el.closest('.scroller').scrollTop=0;renderMemory(el)}
+ ops.querySelectorAll('.mapOptions button').forEach((btn,i)=>btn.onclick=()=>{st.memMode=i?'task':'sat';update()})
+ ops.querySelector('form').onsubmit=e=>{
+   e.preventDefault();const [a,b]=ops.querySelectorAll('input')
+   st.memKm=a.value===''?null:Number(a.value);st.memSteps=b.value===''?null:Number(b.value);update()
+ }
+ ops.querySelector('.primary').onclick=()=>g.savePoster()
+ ops.querySelector('.minor').onclick=()=>g.close()
+ const info=ops.querySelector('.unlock')
+
+ if(list.length>1){
+  const p=document.createElement('p');p.textContent='选择印在卡上的身份';info.append(p)
+  for(const idx of list){
+   const b=document.createElement('button');b.textContent=memoryRoles[idx].name;b.setAttribute('aria-pressed',r.index===idx)
+   b.onclick=()=>{st.memChoice=idx;g.save();memScroll=0;el.closest('.scroller').scrollTop=0;renderMemory(el)};info.append(b)
+  }
+ }
+ if(memScroll){el.closest('.scroller').scrollTop=memScroll;memScroll=0}
+}
+
 function patch(parent,nodes){
  let i=0
  for (const v of nodes){
@@ -10671,6 +10900,7 @@ function patch(parent,nodes){
     el.onpointerup=e=>{if(el.hasPointerCapture(e.pointerId))page[a.bindtouchend]({changedTouches:[e]})}
     el.onpointercancel=()=>page[a.bindtouchcancel]()
   }
+  if(first==='inner'&&page.data.overlay==='reward'){renderMemory(el);continue}
   if(tag!=='img')patch(el,v.children||[])
  }
  while(parent.childNodes.length>i)parent.lastChild.remove()
@@ -10678,6 +10908,7 @@ function patch(parent,nodes){
 function draw(){
  const v=render(page.data)
  patch(root,v.children)
+ memoryVisibility()
  const app=$('.game')
 if(!app)return
  if(page.data.overlay==='quiz'){
