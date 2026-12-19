@@ -2735,7 +2735,7 @@ Page({
   back(){
     const d=this.data
     if(d.overlay==='card'&&d.drawing)return this.finishDraw()
-    if(d.overlay==='card'&&d.cardOrigin==='reward')return this.panel('reward',{burst:false})
+    if(d.overlay==='card'&&d.cardOrigin==='reward')return this.panel('reward',{burst:false,routeRef:ROUTE_REF})
     if((d.overlay==='card'&&d.cardOrigin==='food')||d.overlay==='corridor')return this.panel('food')
     if(d.overlay==='quiz'&&d.result==='review')return this.details()
     if(d.overlay==='card' && d.cardOrigin==='bag') return this.openBag()
@@ -2745,7 +2745,7 @@ Page({
   cardGo(){
     const d=this.data
     if(d.drawing)return this.finishDraw()
-    if(d.cardOrigin==='reward')return this.panel('reward',{burst:false})
+    if(d.cardOrigin==='reward')return this.panel('reward',{burst:false,routeRef:ROUTE_REF})
     if(d.cardOrigin==='bag') return this.select(d.card.place)
     if(d.cardOrigin==='food')return this.panel('food')
     if(d.stage==='food')return this.foodTask(d.card.id===8?9:8)
