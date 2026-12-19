@@ -1156,6 +1156,8 @@ const COPY = {
  ],
  "rewardReal": "实物奖励：凭本页面至酉州古城西兰卡普展销馆，兑换「酉州寻遗 · 侦探专属」西兰卡普织锦文创一份"
 }
+// 推荐游线参考值：按 8 个点位坐标与步行绕行系数估算，非个人实时记录。
+const ROUTE_REF = { km: "2.4", steps: "3100", kcal: "130" }
 const CODE_MAP = [
  {
   "digit": 1,
@@ -1770,7 +1772,7 @@ const EGG = {
  ],
  "footnote": "资料依据：中国非物质文化遗产网「土家族织锦技艺」（Ⅷ-18）；渝府发〔2011〕27号；酉阳府发〔2008〕75号；冉红芳《民族的符号》（2017）；叶德书（2008）；兰凌（2019）；谷斌（2015）；莫彦峰、莫代山（2018）等。"
 }
-module.exports={PATTERN_SOURCE,COPY,CODE_MAP,SPOTS,EGG}
+module.exports={PATTERN_SOURCE,COPY,CODE_MAP,SPOTS,EGG,ROUTE_REF}
 
 },
 "notes":function(module,require){
@@ -2261,7 +2263,7 @@ module.exports={layout}
 const movie=require('../../utils/movie')
 const music=require('../../utils/music')
 const app = getApp()
-const { SPOTS, CODE_MAP, COPY, EGG, PATTERN_SOURCE } = require('../../utils/data')
+const { SPOTS, CODE_MAP, COPY, EGG, PATTERN_SOURCE, ROUTE_REF } = require('../../utils/data')
 const { byId,label,code,key,restore,next,phase,current,answer,stamp,collection } = require('../../utils/progress')
 const totalCards=collection.length
 const { layout } = require('../../utils/layout')
@@ -2769,7 +2771,7 @@ Page({
     this.st.finished=true
     this.st.finishAt=this.st.finishAt || new Date().toISOString()
     this.sync()
-    this.panel('reward',{burst:first,stats:stats(this.st)})
+    this.panel('reward',{burst:first,stats:stats(this.st),routeRef:ROUTE_REF})
     this.buzz('medium')
   },
   help(){ this.panel('help') },
@@ -5037,6 +5039,7 @@ Z(z[507])
 Z([3,'九枚纹样，织成一程'])
 Z(z[895])
 Z([a,[[6],[[7],[3,'stats']],[3,'rank']],z[364],[[6],[[7],[3,'stats']],[3,'time']]])
+Z([a,[3,'推荐游线参考：约 '],[[6],[[7],[3,'routeRef']],[3,'km']],[3,' 公里 · 约 '],[[6],[[7],[3,'routeRef']],[3,'steps']],[3,' 步 · 约 '],[[6],[[7],[3,'routeRef']],[3,'kcal']],[3,' 千卡（按点位估算，非个人实时记录）']])
 Z(z[455])
 Z([a,[3,'西兰卡普 · 纹样 '],z[131][1],z[146][2],z[132][2],[3,'　密码 '],z[134][1],[3,' / 6']])
 Z([a,[3,'row wrap prize '],[[2,'?:'],[[7],[3,'burst']],[1,'assemble'],[1,'']]])
