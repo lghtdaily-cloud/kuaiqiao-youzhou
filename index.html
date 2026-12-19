@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN" data-game="ac03c87df093cdb7"><meta charset="UTF-8"><script>
+<!DOCTYPE html><html lang="zh-CN" data-game="3e42d78f31b65d3d"><meta charset="UTF-8"><script>
 /* 早期拦截：模板条件错位偶尔把布尔值写进 img src，会导致手机端请求 /true 出现 404 与裂图。 */
 (function(){
   function strip(node){
@@ -731,6 +731,15 @@ button{font-family:inherit}img{display:block;object-fit:contain}img.satmap{objec
 #samples select:focus-visible,#samples button:focus-visible{outline:2px solid #e0492a}
 @media(max-width:355px){#samples{gap:5px;padding:0 6px}#samples select{font-size:14px}#samples button{padding:0 4px;font-size:13px}}
 @media(max-height:365px){#samples select,#samples button{min-height:30px}}
+.memsave{position:fixed;inset:0;z-index:300;background:rgba(10,10,10,.88);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:16px;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;overflow:auto;-webkit-overflow-scrolling:touch}
+.memsave-top{width:100%;max-width:420px;display:flex;align-items:center;justify-content:space-between;color:#fff;margin-bottom:10px}
+.memsave-top b{font-size:16px;letter-spacing:.02em}
+.memsave-top button{width:36px;height:36px;border:1px solid rgba(255,255,255,.45);background:transparent;color:#fff;font-size:22px;line-height:1;border-radius:50%;padding:0}
+.memsave-body{width:100%;max-width:420px;display:flex;flex-direction:column;align-items:center}
+.memsave-body img{display:block;width:auto;height:auto;max-width:min(88vw,360px);max-height:68vh;box-shadow:0 14px 36px rgba(0,0,0,.5);background:#fff}
+.memsave-body p{margin:14px 0 0;color:#fff;font-size:16px;font-weight:700;letter-spacing:.02em;text-align:center}
+.memsave-body small{margin-top:6px;color:rgba(255,255,255,.72);font-size:12px;line-height:1.5;text-align:center}
+.memsave-share{margin-top:12px;min-height:42px;padding:0 20px;border:1px solid #fff;background:#fff;color:#0a0a0a;font-size:14px;font-weight:700;border-radius:0}
 </style><body><style>#loom .winterline{display:flex;align-items:center}#loom .wintertrack{flex:1;box-sizing:border-box}#loom .wintercloth{display:block;image-rendering:auto;width:min(72vw,51vh,320px);height:min(72vw,51vh,320px)}#loom .winterhint{margin-top:6px}#loom button{font-size:15px;margin-top:20px;padding:10px 20px;border:2px solid #14100f;background:white}#loom button[hidden]{display:none}</style>
 <div id="loom" class="winterload" role="status">
 <div class="wintertag mono">XILANKAPU　·　64 × 64</div>
@@ -5208,7 +5217,7 @@ Z([3,'prizepic'])
 Z(z[11])
 Z(z[873])
 Z([a,z[74][3]])
-Z([3,'prizeloc'])
+Z([3,''])
 Z([a,z[232][1]])
 Z(z[455])
 Z([3,'点纹样可重播抽卡。「家」沿用原版示意图，「二十四勾」和「万字流水纹」配展厅参考图。'])
@@ -10745,8 +10754,30 @@ function memoryPhoto(src){
 }
 function saveMemory(){
  const c=document.querySelector('.memory canvas')
- if(!c||!c.dataset.ready)return page.toast('正在织入纹样，请稍候')
- const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='酉州寻遗-'+memoryRole(page.st).name+'.png';a.click();page.toast('纪念卡已生成')
+ if(!c||!c.dataset.ready) return page.toast('正在织入纹样，请稍候')
+ let url
+ try{url=c.toDataURL('image/png')}catch(e){return page.toast('纪念卡生成失败，请再试一次')}
+ const role=memoryRole(page.st).name,name='酉州寻遗-'+role+'.png'
+ const ua=navigator.userAgent||'',wx=/MicroMessenger|WeChat/i.test(ua),ios=/iP(hone|ad|od)/i.test(ua),mobile=/Android|iP(hone|ad|od)|Mobile/i.test(ua)
+ if(!wx&&!ios){try{const a=document.createElement('a');a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove()}catch(e){}}
+ const old=document.getElementById('memSave');if(old)old.remove()
+ const box=document.createElement('div');box.id='memSave';box.className='memsave';box.setAttribute('role','dialog');box.setAttribute('aria-label','保存纪念卡到相册')
+ const top=document.createElement('div');top.className='memsave-top'
+ const b=document.createElement('b');b.textContent='保存纪念卡到相册'
+ const x=document.createElement('button');x.type='button';x.setAttribute('aria-label','关闭');x.textContent='×'
+ top.append(b,x)
+ const body=document.createElement('div');body.className='memsave-body'
+ const img=document.createElement('img');img.src=url;img.alt='酉州寻遗纪念卡 · '+role
+ const p=document.createElement('p');p.textContent='长按上方图片 → 保存图片到相册'
+ const sm=document.createElement('small');sm.textContent=(wx||ios)?'如未出现「保存图片」，可截屏留念。':'已开始下载；若未保存，可右键另存图片。'
+ body.append(img,p,sm)
+ let shareFile=null
+ if(mobile&&navigator.share&&navigator.canShare){try{const arr=atob(url.split(',')[1]),u8=new Uint8Array(arr.length);for(let i=0;i<arr.length;i++)u8[i]=arr.charCodeAt(i);shareFile=new File([u8],name,{type:'image/png'});if(!navigator.canShare({files:[shareFile]}))shareFile=null}catch(e){shareFile=null}}
+ if(shareFile){const sb=document.createElement('button');sb.type='button';sb.className='memsave-share';sb.textContent='分享 / 存储到相册';sb.onclick=()=>{navigator.share({files:[shareFile],title:'酉州寻遗纪念卡'}).catch(()=>page.toast('请长按图片保存到相册'))};body.append(sb)}
+ box.append(top,body);document.body.appendChild(box)
+ const close=()=>box.remove()
+ x.onclick=close;box.addEventListener('click',e=>{if(e.target===box)close()})
+ page.toast((wx||ios)?'长按图片保存到相册':'纪念卡已生成')
 }
 
 
