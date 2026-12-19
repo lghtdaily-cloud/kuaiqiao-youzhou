@@ -657,6 +657,16 @@ button{font-family:inherit}img{display:block;object-fit:contain}img.satmap{objec
 .cutout img,.qrcode img{display:block;width:100%;height:100%;pointer-events:none;-webkit-user-drag:none}.cutout img{position:absolute;max-height:none;max-width:none;object-fit:fill}.boardphoto{object-fit:fill}.paper .squared{height:auto}.paper button,.dancebar button{-webkit-touch-callout:none;user-select:none}.paper .sticker{touch-action:none}.paper .phead{border-bottom:1px solid #111}
 
 .drawstage{cursor:pointer;-webkit-user-select:none}.drawstage .drawart{object-fit:contain}.drawstage .drawspeck text{display:block}.drawstage .drawskip:hover{text-decoration:underline}
+
+/* 纹样库下方入口：点亮我的纹样星图 */
+.starmap-entry{display:block;width:100%;margin:20px 0 6px;padding:13px 15px 14px;border:2px solid #0a0a0a;background:#fff9de;text-align:left;box-shadow:4px 4px 0 #f5c518;transition:transform .12s steps(2)}
+.starmap-entry:active,.starmap-entry.press{transform:translate(3px,3px);box-shadow:1px 1px #f5c518}
+.smx-head{display:flex;align-items:center;justify-content:space-between}
+.smx-k{display:block;font-size:11px;letter-spacing:1.6px;font-weight:700;color:#2949c4}
+.smx-arr{display:block;font-size:18px;font-weight:800;color:#0a0a0a;line-height:1}
+.smx-title{display:block;margin-top:6px;font-size:19px;font-weight:900;line-height:1.3}
+.smx-d{display:block;margin-top:4px;font-size:13px;font-weight:500;color:#575754;line-height:1.55}
+.smx-go{display:inline-block;margin-top:9px;font-size:14px;font-weight:800;color:#0a0a0a;border-bottom:3px solid #e0492a;padding-bottom:1px}
 </style><body><style>#loom .winterline{display:flex;align-items:center}#loom .wintertrack{flex:1;box-sizing:border-box}#loom .wintercloth{display:block;image-rendering:auto;width:min(72vw,51vh,320px);height:min(72vw,51vh,320px)}#loom .winterhint{margin-top:6px}#loom button{font-size:15px;margin-top:20px;padding:10px 20px;border:2px solid #14100f;background:white}#loom button[hidden]{display:none}</style>
 <div id="loom" class="winterload" role="status">
 <div class="wintertag mono">XILANKAPU　·　64 × 64</div>
@@ -2802,6 +2812,7 @@ Page({
       orderText:order.length===4 ? (order.join('')==='1302' ? '顺序对了！选出下面对应的一行。' : '再看一眼壁画。点事件可以撤回。') : ''})
   },
   openBag(){ this.panel('bag',{bagTab:0,heading:'纹样背包',screen:'map'}) },
+  openStarAtlas(){ location.href='starmap.html' },
   
   slot(e){
     const id=Number(e.currentTarget.dataset.id)
@@ -5444,6 +5455,19 @@ Z(z[114])
 Z([a,[[7],[3,'percent']],[3,'%']])
 Z([3,'winterhint'])
 Z([a,[3,'像素织布机　·　'],[[2,'?:'],[[2,'==='],[[7],[3,'percent']],[1,100]],[1,'织好了'],[1,'正在织入地图']]])
+Z([3,'openStarAtlas'])
+Z([3,'starmap-entry'])
+Z([3,'smx-head'])
+Z([3,'smx-k mono'])
+Z([3,'PATTERN ATLAS · 纹样星图'])
+Z([3,'smx-arr'])
+Z([3,'↗'])
+Z([3,'smx-title'])
+Z([3,'点亮我的纹样星图'])
+Z([3,'smx-d'])
+Z([a,[3,'已点亮 '],[[7],[3,'count']],[3,' / '],[[7],[3,'totalCards']],[3,' 枚纹样碎片 · 点击进入纹样星图网页']])
+Z([3,'smx-go'])
+Z([3,'立即点亮 →'])
 })(__WXML_GLOBAL__.ops_cached.$gwx_1);return __WXML_GLOBAL__.ops_cached.$gwx_1
 }
 function gz$gwx_2(){
@@ -8692,6 +8716,31 @@ _2z(z,887,o0W,cJK,fIK,gg,b9W,'item','index','digit')
 cs.pop()
 cs.pop()
 }
+var _smBtn=_mz(z,'button',['bindtap',1220,'class',1],[],cJK,fIK,gg)
+var _smHead=_n('view')
+_rz(z,_smHead,'class',1222,cJK,fIK,gg)
+var _smK=_n('text')
+_rz(z,_smK,'class',1223,cJK,fIK,gg)
+_(_smK,_oz(z,1224,cJK,fIK,gg))
+_(_smHead,_smK)
+var _smA=_n('text')
+_rz(z,_smA,'class',1225,cJK,fIK,gg)
+_(_smA,_oz(z,1226,cJK,fIK,gg))
+_(_smHead,_smA)
+_(_smBtn,_smHead)
+var _smT=_n('text')
+_rz(z,_smT,'class',1227,cJK,fIK,gg)
+_(_smT,_oz(z,1228,cJK,fIK,gg))
+_(_smBtn,_smT)
+var _smD=_n('text')
+_rz(z,_smD,'class',1229,cJK,fIK,gg)
+_(_smD,_oz(z,1230,cJK,fIK,gg))
+_(_smBtn,_smD)
+var _smG=_n('text')
+_rz(z,_smG,'class',1231,cJK,fIK,gg)
+_(_smG,_oz(z,1232,cJK,fIK,gg))
+_(_smBtn,_smG)
+_(aPK,_smBtn)
 cs.push("pages/index/index.wxml:view:354:10")
 var oTX=_n('view')
 _rz(z,oTX,'class',905,cJK,fIK,gg)
