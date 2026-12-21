@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN" data-game="b71c4e90d3a5f682"><meta charset="UTF-8"><script>
+<!DOCTYPE html><html lang="zh-CN" data-game="a7f3c2e91d8b4056"><meta charset="UTF-8"><script>
 /* 早期拦截：模板条件错位偶尔把布尔值写进 img src，会导致手机端请求 /true 出现 404 与裂图。 */
 (function(){
   function strip(node){
@@ -789,6 +789,10 @@ button{font-family:inherit}img{display:block;object-fit:contain}img.satmap{objec
 .mb-btn{display:block;margin-top:8px;height:46px;line-height:46px;text-align:center;font-size:13px;font-weight:700;letter-spacing:.08em;text-decoration:none;background:#F0C36A;color:#0A0A0A;border:1px solid #F0C36A}
 .mb-btn.ghost{background:transparent;color:#F3EDE2;border-color:rgba(243,237,226,.5)}
 .mb-tip{display:block;margin-top:8px;font-size:10px;line-height:1.65;color:#9B9080}
+.wjsx{margin-top:14px;border:1px solid #0a0a0a;background:#fff;box-shadow:4px 4px #0a0a0a;padding:12px 14px;text-align:left}
+.wjsx-t{font-size:15px;font-weight:800;color:#0a0a0a}
+.wjsx-d{margin-top:4px;font-size:12.5px;line-height:1.6;color:#555}
+.wjsx-btn{display:block;margin-top:9px;padding:11px;text-align:center;border:1px solid #0a0a0a;background:#0a0a0a;color:#fff;font-size:14px;font-weight:800;text-decoration:none}
 .animalbox{margin-top:14px;border:1px solid #0a0a0a;background:#fff;box-shadow:4px 4px #0a0a0a;padding:12px 14px;text-align:left}
 .animalbox .abk{font:700 10px/1.4 ui-monospace,Menlo,monospace;letter-spacing:.12em;color:#e0492a}
 .animalbox .abt{margin-top:4px;font-size:15px;font-weight:800;color:#0a0a0a}
@@ -11291,7 +11295,7 @@ line(139)
  put((memoryDemo?'样例  /  ':'')+'NO. '+r.no,399,531,13,700,INK,'right',mono)
  C.setAttribute('role','img');C.setAttribute('aria-label',[r.name,r.ability,r.line,...metrics.flat(),'已完成 '+route].join('，'))
  C.dataset.ready='true'
- ops.innerHTML='<div class="mapOptions"><button type="button" aria-pressed="'+sat+'">卫星图</button><button type="button" aria-pressed="'+!sat+'">任务图</button></div><p class="cardNote">'+copy+'</p><button class="primary">下载纪念卡 <span class="arr">↓</span></button><details class="numbers"><summary>填写里程和步数</summary><p>可填写手机记录的本次数据，留空显示「未记录」。</p><form><div class="tripInput"><label>公里数<input type="number" step="0.01" min="0" max="999.99" inputmode="decimal" value="'+(st.memKm??'')+'"></label><label>步数<input type="number" step="1" min="0" max="999999" inputmode="numeric" value="'+(st.memSteps??'')+'"></label></div><button class="tripSave">更新纪念卡</button></form></details><details class="unlock"><summary>身份与解锁条件</summary><p><b>'+r.name+'　·　'+r.ability+'</b></p><p>'+r.tags+'</p><p>完成 '+st.done.length+' / 11 站　·　密码 '+d.numCodes+' / 5</p><p>'+(st.egg?'已发现 00 号站台。':'')+'</p><p>'+r.rule+'</p></details><button class="minor">回到地图</button><div class="memo">实线连接已完成的站点，虚线为待访路段。站点连线仅作示意。电子纪念卡仅供留念。</div>'+animalHtml(st)+mythBox(st)
+ ops.innerHTML='<div class="mapOptions"><button type="button" aria-pressed="'+sat+'">卫星图</button><button type="button" aria-pressed="'+!sat+'">任务图</button></div><p class="cardNote">'+copy+'</p><button class="primary">下载纪念卡 <span class="arr">↓</span></button><details class="numbers"><summary>填写里程和步数</summary><p>可填写手机记录的本次数据，留空显示「未记录」。</p><form><div class="tripInput"><label>公里数<input type="number" step="0.01" min="0" max="999.99" inputmode="decimal" value="'+(st.memKm??'')+'"></label><label>步数<input type="number" step="1" min="0" max="999999" inputmode="numeric" value="'+(st.memSteps??'')+'"></label></div><button class="tripSave">更新纪念卡</button></form></details><details class="unlock"><summary>身份与解锁条件</summary><p><b>'+r.name+'　·　'+r.ability+'</b></p><p>'+r.tags+'</p><p>完成 '+st.done.length+' / 11 站　·　密码 '+d.numCodes+' / 5</p><p>'+(st.egg?'已发现 00 号站台。':'')+'</p><p>'+r.rule+'</p></details><button class="minor">回到地图</button><div class="memo">实线连接已完成的站点，虚线为待访路段。站点连线仅作示意。电子纪念卡仅供留念。</div>'+animalHtml(st)+mythBox(st)+'<div class="wjsx"><div class="wjsx-t">帮我们把它讲得更好</div><div class="wjsx-d">花一分钟，说说你对内容、难度和文化的真实感受。</div><a class="wjsx-btn" href="https://v.wjx.cn/vm/PpttDep.aspx" target="_blank" rel="noopener">打开体验小调查 · 约1分钟 ↗</a></div>'
  const update=()=>{g.save();memScroll=0;el.closest('.scroller').scrollTop=0;renderMemory(el)}
  ops.querySelectorAll('.mapOptions button').forEach((btn,i)=>btn.onclick=()=>{st.memMode=i?'task':'sat';update()})
  ops.querySelector('form').onsubmit=e=>{
@@ -11490,9 +11494,60 @@ window.addEventListener('pageshow',e=>{if(e.persisted)page.onShow?.()})
       const first=box.querySelector('details'); if(first)first.open=true
     }catch(_){}
   }
+  /* 玩法与设置（我的）面板：编译模板错位把 class 名当正文，按原有文案重绘。 */
+  let _helpSig=''
+  function renderHelpFix(){
+    try{
+      if(typeof page==='undefined'||!page||page.data.overlay!=='help')return
+      const sheet=document.querySelector('#app .sheet.quiet')||document.querySelector('#app .sheet')
+      if(!sheet)return
+      const body=sheet.querySelector('.scroller')||sheet.querySelector('.inner')||sheet
+      const sig=String(page.data.muted)+'|'+String(page.data.large)+'|'+String(page.data.quiet)+'|'+String(page.data.vibration)+'|'+String(page.data.hintCount||0)
+      const tip='地图上，◆ 表示已收卡、还有任务，✓ 表示本站完成。先停下再看手机。00 是隐藏彩蛋，找路请以实地标识为准。'
+      const steps=[
+        '展开卫星图，点方块或地名选站。切换到任务图，按南→北路线从 01 南大门出发，一路走到 11 酉州书院，也可以就近开始。',
+        '点地图下方的「答题打卡」。答对本站基础题就能收卡；完成进阶题可获得密码。南大门、美食区、摆手堂、壁画区、非遗馆各产出 1 位数字密码，共 5 位，集齐可开启终点藏宝箱。',
+        '集齐 11 枚纹样卡并解开 5 位密码，回到 10 号西兰卡普展销馆开启藏宝箱，再生成纪念卡、抽 1 枚随机动物纹样卡。进度保存在本机。'
+      ]
+      const sw=(k,label,on)=>'<button type="button" class="minor" data-help="'+k+'">'+label+' · '+(on?'已开':'关闭')+'</button>'
+      let h='<div class="inner" style="font-size:15px">'
+      h+='<div class="kicker" style="color:#2949c4">YOUZHOU QUEST　/　西兰卡普</div>'
+      h+='<div class="title">沿着地图找纹样</div>'
+      h+='<div class="capline">1–5 人同行 · 约 3–4 小时 · 11 站完成</div>'
+      h+='<div class="steps">'+steps.map((t,i)=>'<div class="row"><span class="tag">'+String(i+1)+'</span><span class="grow">'+esc(t)+'</span></div>').join('')+'</div>'
+      h+='<div class="helper">'+esc(tip)+'</div>'
+      h+='<button type="button" class="primary" data-help="close">回地图 →</button>'
+      h+='<div class="subtitle2">显示与反馈</div>'
+      h+='<div class="row between"><span class="grow">配乐 · 古城落雪</span>'+sw('muted','配乐',!page.data.muted)+'</div>'
+      h+='<div class="row between"><span class="grow">大字模式</span>'+sw('large','大字',!!page.data.large)+'</div>'
+      h+='<div class="row between"><span class="grow">减少动画</span>'+sw('quiet','动画',!!page.data.quiet)+'</div>'
+      h+='<div class="row between"><span class="grow">触感反馈</span>'+sw('vibration','触感',!!page.data.vibration)+'</div>'
+      h+='<div class="subtitle2">再逛一逛</div>'
+      h+='<div class="row between"><span class="grow">原版开场动画</span><button type="button" class="minor" data-help="story">播放</button></div>'
+      h+='<div class="row between"><span class="grow">玩像素织锦</span><button type="button" class="minor" data-help="weave">进入</button></div>'
+      h+='<div class="row between"><span class="grow">古城实景相册</span><button type="button" class="minor" data-help="album">查看</button></div>'
+      h+='<div class="row between"><span class="grow">原版纸质地图</span><button type="button" class="minor" data-help="original">查看</button></div>'
+      h+='<div class="helper">已完成 '+(page.data.finished||0)+' 站 · 已用 '+(page.data.hintCount||0)+' 次提示</div>'
+      h+='<button type="button" class="minor danger" data-help="reset">重置本机进度</button>'
+      h+='</div>'
+      if(sig===_helpSig && body.dataset.helpFixed==='1')return
+      _helpSig=sig
+      body.dataset.helpFixed='1'
+      body.innerHTML=h
+      body.querySelectorAll('[data-help]').forEach(function(btn){
+        btn.onclick=function(){
+          const k=btn.getAttribute('data-help')
+          if(k==='close'){try{page.close()}catch(_){};return}
+          if(k==='reset'){try{page.resetAll&&page.resetAll()}catch(_){};return}
+          if(k==='story'||k==='weave'||k==='album'||k==='original'){try{page.panel(k)}catch(_){};return}
+          if(['muted','large','quiet','vibration'].indexOf(k)>=0){try{page.toggle&&page.toggle({currentTarget:{dataset:{k:k}}})}catch(_){}}
+        }
+      })
+    }catch(_){}
+  }
   const root = document.getElementById('app')
-  if (root) new MutationObserver(()=>{fixQuizNext();fixBadImg();renderEggFix()}).observe(root, {childList:true, subtree:true, attributes:true, characterData:true})
-  fixQuizNext(); fixBadImg(); renderEggFix()
+  if (root) new MutationObserver(()=>{fixQuizNext();fixBadImg();renderEggFix();renderHelpFix()}).observe(root, {childList:true, subtree:true, attributes:true, characterData:true})
+  fixQuizNext(); fixBadImg(); renderEggFix(); renderHelpFix()
 })()
 queueMicrotask(()=>window.mapBoot?.(page))
 
